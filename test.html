@@ -4,16 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>document.documentElement.classList.add('js');</script>
-<title>Вийшов мініальбом «Додому» | FRANCO</title>
-<meta name="description" content="FRANCO випустили мініальбом «Додому» у травні 2022 року. П’ять треків, записаних на початку 2020-го у студії Soundplant.">
-<meta property="og:title" content="Вийшов мініальбом «Додому» — FRANCO">
-<meta property="og:description" content="Мініальбом «Додому»: п’ять треків, записаних на початку 2020 року. Реліз FRANCO від 6 травня 2022 року.">
-<meta property="og:image" content="https://franco.com.ua/images/franco-dodomu.jpg">
-<meta property="og:url" content="https://franco.com.ua/notes/dodomu-ep/">
+<title>FRANCO у Caribbean Club — FRANCO</title>
+<meta name="description" content="FRANCO на благодійному вечорі «Молодь — енергія змін» у Caribbean Club, Київ.">
+<meta property="og:title" content="FRANCO у Caribbean Club — FRANCO">
+<meta property="og:description" content="FRANCO наживо у Caribbean Club, Київ, 31 січня 2019 року. Фото та сетлист виступу.">
+<meta property="og:image" content="https://franco.com.ua/images/franco-caribbean-kyiv-01.jpg">
+<meta property="og:url" content="https://franco.com.ua/notes/caribbean-club-2019/">
 <meta property="og:type" content="article">
-<meta property="article:published_time" content="2022-05-06">
-<link rel="canonical" href="https://franco.com.ua/notes/dodomu-ep/">
+<meta property="article:published_time" content="2019-01-31">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://franco.com.ua/notes/caribbean-club-2019/">
 <link rel="icon" type="image/png" href="/images/favicon-dot.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,7 +45,8 @@ body {
   overflow-x: hidden;
 }
 html.menu-open,
-body.menu-open { overflow: hidden; }
+body.menu-open,
+html.lightbox-open { overflow: hidden; }
 
 /* While the menu is open, hide the page itself so nothing shows through
    the translucent Safari toolbar */
@@ -308,36 +309,101 @@ main {
 .note-body p:last-child { margin-bottom: 0; }
 .note-body em { color: #888; font-style: italic; }
 
-/* ---------- Photos ---------- */
-.note-image {
-  width: 100%;
-  margin: 10px 0 34px;
-  border: 1px solid #3a3a3a;
-  box-shadow: -4px 0 0 var(--cyan), 4px 0 0 var(--accent);
-  overflow: hidden;
-}
-.note-image img {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-.note-image:hover img {
-  animation: imgGlitchHover .4s steps(1) 1;
-}
-/* Cover-style image: not wider than 400px, centered */
-.note-image.cover {
-  max-width: 400px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.note-gallery {
+/* ---------- Photos: grid of thumbnails, each opens in the lightbox ---------- */
+.note-photos {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  margin-bottom: 34px;
+  gap: 18px;
+  margin: 38px 0 10px;
 }
-.note-gallery .note-image { margin: 0; }
+.note-photos a {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid #3a3a3a;
+  box-shadow: -3px 0 0 var(--cyan), 3px 0 0 var(--accent);
+  cursor: zoom-in;
+}
+.note-photos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.note-photos a:hover img {
+  animation: imgGlitchHover .4s steps(1) 1;
+}
+
+/* ---------- Lightbox ---------- */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 16px 64px;
+  background: rgba(5, 5, 5, .97);
+}
+.lightbox[hidden] { display: none; }
+.lb-figure {
+  margin: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.lb-img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(92vw, 1100px);
+  max-height: calc(100vh - 190px);
+  border: 1px solid #3a3a3a;
+  box-shadow: -4px 0 0 var(--cyan), 4px 0 0 var(--accent);
+}
+.lb-caption {
+  max-width: 720px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--dim);
+  text-align: center;
+}
+.lb-count {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: var(--dim);
+}
+.lb-btn {
+  position: absolute;
+  padding: 8px 14px;
+  background: rgba(5, 5, 5, .75);
+  border: 1px solid #555;
+  border-radius: 0;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+.lb-btn:hover {
+  background: var(--ink);
+  color: #000;
+  border-color: var(--ink);
+  box-shadow: -3px 0 0 var(--cyan), 3px 0 0 var(--accent);
+}
+.lb-btn[hidden] { display: none; }
+.lb-close { top: 14px; right: 14px; }
+.lb-prev,
+.lb-next { top: 50%; transform: translateY(-50%); }
+.lb-prev { left: 14px; }
+.lb-next { right: 14px; }
 
 /* ---------- Section labels (small sub-headings inside a note) ---------- */
 .section-label {
@@ -351,41 +417,7 @@ main {
 }
 .section-label::before { content: '// '; color: var(--accent); }
 
-/* ---------- Setlist / tracklist (plain numbered list) ---------- */
-.tracklist {
-  list-style: none;
-  counter-reset: track-counter;
-  margin: 0 0 34px;
-}
-.tracklist li {
-  counter-increment: track-counter;
-  display: flex;
-  gap: 12px;
-  padding: 3px 0;
-  font-size: 15px;
-  line-height: 1.7;
-  color: #aaa;
-}
-.tracklist li::before {
-  content: counter(track-counter) '.';
-  color: var(--dim);
-  width: 24px;
-  flex-shrink: 0;
-}
-
-/* ---------- Credits / people list (plain) ---------- */
-.note-list {
-  list-style: none;
-  margin: 0 0 34px;
-}
-.note-list li {
-  font-size: 14px;
-  line-height: 1.7;
-  color: #aaa;
-  padding: 2px 0;
-}
-
-/* ---------- "Window" (videos and players) ---------- */
+/* ---------- "Window" (for a video inside a note) ---------- */
 .window {
   margin: 10px 0 34px;
   border: 1px solid var(--ink);
@@ -414,12 +446,6 @@ main {
   inset: 0;
   width: 100%;
   height: 100%;
-  border: 0;
-}
-.embed-wrap { background: #000; }
-.embed-wrap iframe {
-  display: block;
-  width: 100%;
   border: 0;
 }
 
@@ -635,10 +661,17 @@ footer {
   .back-link { font-size: 20px; margin-bottom: 28px; }
   .note-title { margin-bottom: 32px; }
   .note-body p { font-size: 14px; }
-  .note-image { box-shadow: -3px 0 0 var(--cyan), 3px 0 0 var(--accent); margin-bottom: 28px; }
-  .note-gallery { grid-template-columns: 1fr; gap: 22px; margin-bottom: 28px; }
+  .note-photos { gap: 12px; margin-top: 30px; }
   .section-label { margin: 28px 0 12px; }
   .window { box-shadow: 5px 5px 0 rgba(230, 57, 70, .55); margin-bottom: 28px; }
+
+  /* Lightbox: smaller controls, more room for the photo */
+  .lightbox { padding: 56px 10px 60px; }
+  .lb-img { max-width: 96vw; max-height: calc(100vh - 200px); }
+  .lb-btn { padding: 6px 12px; font-size: 24px; }
+  .lb-prev { left: 8px; }
+  .lb-next { right: 8px; }
+  .lb-close { top: 10px; right: 10px; }
 
   /* Footer: everything centered */
   footer { padding: 24px 15px 0; margin-top: 30px; text-align: center; }
@@ -675,18 +708,22 @@ footer {
 {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  "@id": "https://franco.com.ua/notes/dodomu-ep/#article",
+  "@id": "ACTUAL-URL#article",
   "mainEntityOfPage": {
     "@type": "WebPage",
-    "@id": "https://franco.com.ua/notes/dodomu-ep/"
+    "@id": "ACTUAL-URL"
   },
-  "headline": "Вийшов мініальбом «Додому»",
-  "description": "FRANCO випустили мініальбом «Додому» у травні 2022 року. П’ять треків, записаних на початку 2020-го у студії Soundplant.",
-  "image": "https://franco.com.ua/images/franco-dodomu.jpg",
-  "datePublished": "2022-05-06",
+  "headline": "FRANCO у Caribbean Club",
+  "description": "FRANCO на благодійному вечорі «Молодь — енергія змін» у Caribbean Club, Київ. Фотографії, сетлист і склад гурту.",
+  "image": [
+    "https://franco.com.ua/images/franco-caribbean-kyiv-01.jpg",
+    "https://franco.com.ua/images/franco-caribbean-kyiv-02.jpg",
+    "https://franco.com.ua/images/franco-caribbean-kyiv-03.jpg",
+    "https://franco.com.ua/images/franco-caribbean-kyiv-04.jpg"
+  ],
   "inLanguage": "uk",
   "publisher": {
-    "@type": "MusicGroup",
+    "@type": "Organization",
     "name": "FRANCO",
     "@id": "https://franco.com.ua/#musicgroup"
   },
@@ -714,51 +751,34 @@ footer {
 <main>
   <a href="/notes/" class="back-link">← Усі нотатки</a>
 
-  <time class="note-date fade-in" datetime="2022-05-06">06.05.2022</time>
-  <h1 class="note-title glitch fade-in" data-text="> Вийшов мініальбом «Додому»_"><span class="prompt" aria-hidden="true">&gt; </span>Вийшов мініальбом «Додому»<span class="cursor" aria-hidden="true">_</span></h1>
+  <time class="note-date fade-in" datetime="2019-01-31">31.01.2019</time>
+  <h1 class="note-title glitch fade-in" data-text="> FRANCO у Caribbean Club_"><span class="prompt" aria-hidden="true">&gt; </span>FRANCO у Caribbean Club<span class="cursor" aria-hidden="true">_</span></h1>
 
   <div class="note-body fade-in">
-    <p>Мініальбом «Додому» вийшов 6 травня 2022 року. Усі треки записані на початку 2020-го у студії Soundplant.</p>
+    <p>Сет гурту на благодійному вечорі «Молодь — енергія змін».</p>
+    <p>Кілька треків. Не все, що планували. Було трохи дивно, але грали щиро. Сет обірвався, якось неочікувано. Та й вечір був такий самий.</p>
+    <p>(Валентин навіть сорочку одягнув.)</p>
   </div>
 
-  <div class="note-image cover fade-in" style="margin-top: 34px;">
-    <img src="/images/franco-dodomu.jpg" alt="Обкладинка мініальбому Додому гурту FRANCO, 2022 рік">
-  </div>
-
-  <h2 class="section-label fade-in">Трек-лист</h2>
-  <ol class="tracklist fade-in">
-    <li>Додому</li>
-    <li>Небо</li>
-    <li>Місто</li>
-    <li>Неси мене</li>
-    <li>Може я</li>
-  </ol>
-
-  <div class="window fade-in">
-    <div class="window-bar" aria-hidden="true"><span>spotify.mp3</span><span>[_][X]</span></div>
-    <div class="embed-wrap">
-      <iframe src="https://open.spotify.com/embed/album/2hAsGyQR0LDnDcHTrE3kqG?utm_source=generator" title="Додому — Spotify" width="100%" height="352" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
-    </div>
-  </div>
-
-  <h2 class="section-label fade-in">Credits</h2>
-  <ul class="note-list fade-in">
-    <li>Валентин Федишен — вокал, клавішні, програмування</li>
-    <li>Єгор Литвиненко — гітара, програмування</li>
-    <li>Станіслав Дяченко — бас-гітара</li>
-    <li>Олександр Селезньов — барабани</li>
-    <li>Павло Сафонов — запис, зведення, клавішні</li>
-    <li>Андрій Тимошенков — запис, зведення</li>
-    <li>Олексій Рудюк — обкладинка</li>
-  </ul>
-
-  <div class="window fade-in">
-    <div class="window-bar" aria-hidden="true"><span>pEPpxA4FR9M.mp4</span><span>[_][X]</span></div>
-    <div class="video-wrap">
-      <iframe src="https://www.youtube.com/embed/pEPpxA4FR9M" title="FRANCO - Додому" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-    </div>
+  <div class="note-photos fade-in">
+    <a href="/images/franco-caribbean-kyiv-01.jpg"><img src="/images/franco-caribbean-kyiv-01.jpg" alt="Валентин Федишен (FRANCO) наживо у Caribbean Club, Київ, 31.01.2019" loading="lazy"></a>
+    <a href="/images/franco-caribbean-kyiv-02.jpg"><img src="/images/franco-caribbean-kyiv-02.jpg" alt="Повний склад гурту FRANCO на сцені Caribbean Club у Києві" loading="lazy"></a>
+    <a href="/images/franco-caribbean-kyiv-03.jpg"><img src="/images/franco-caribbean-kyiv-03.jpg" alt="Валентин Федишен, Caribbean Club" loading="lazy"></a>
+    <a href="/images/franco-caribbean-kyiv-04.jpg"><img src="/images/franco-caribbean-kyiv-04.jpg" alt="Вокаліст Валентин Федишен у стрибку, Єгор Литвиненко на гітарі та Іван Корнієнко за барабанами на концерті FRANCO в Caribbean Club" loading="lazy"></a>
   </div>
 </main>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Перегляд фото" hidden>
+  <button type="button" class="lb-btn lb-close" aria-label="Закрити">X</button>
+  <button type="button" class="lb-btn lb-prev" aria-label="Попереднє фото">&lt;</button>
+  <figure class="lb-figure">
+    <img class="lb-img" src="" alt="">
+    <figcaption class="lb-caption"></figcaption>
+  </figure>
+  <button type="button" class="lb-btn lb-next" aria-label="Наступне фото">&gt;</button>
+  <div class="lb-count" aria-hidden="true"></div>
+</div>
+
 <footer>
   <div class="newsletter">
     <div class="newsletter-label">Іноді ми пишемо листи</div>
@@ -777,6 +797,8 @@ footer {
       <a href="https://francoband.bandcamp.com" target="_blank" rel="noopener noreferrer" aria-label="Bandcamp"><i class="fa-brands fa-bandcamp"></i></a>
       <a href="https://www.youtube.com/channel/UCk6v9L8YVHV8B0qeUE-ND-g" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
       <a href="https://www.instagram.com/francoband/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+      <a href="https://www.facebook.com/francoband/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+      <a href="https://www.tiktok.com/@francoband" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
     </div>
     <div class="footer-links">
       <a href="/privacy-policy/">Політика конфіденційності</a>
@@ -784,7 +806,7 @@ footer {
     </div>
   </div>
   <div class="footer-bottom">
-    &copy; 2011–2026 FRANCO
+    &copy; 2011–2027 FRANCO
   </div>
 </footer>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "830a47a27072481b9885e0675f015796"}'></script><!-- End Cloudflare Web Analytics -->
@@ -843,6 +865,96 @@ footer {
     const onChange = (e) => { if (e.matches) setMenu(false); };
     if (mq.addEventListener) mq.addEventListener('change', onChange);
     else if (mq.addListener) mq.addListener(onChange);
+  })();
+
+  /* Photo lightbox: click a thumbnail to open it, arrows / swipe / Esc to navigate */
+  (function () {
+    const links = Array.from(document.querySelectorAll('.note-photos a'));
+    const box = document.getElementById('lightbox');
+    if (!links.length || !box) return;
+
+    const img = box.querySelector('.lb-img');
+    const caption = box.querySelector('.lb-caption');
+    const count = box.querySelector('.lb-count');
+    const btnClose = box.querySelector('.lb-close');
+    const btnPrev = box.querySelector('.lb-prev');
+    const btnNext = box.querySelector('.lb-next');
+    let index = 0;
+    let lastFocus = null;
+
+    /* A single photo needs no arrows or counter */
+    if (links.length < 2) {
+      btnPrev.hidden = true;
+      btnNext.hidden = true;
+      count.hidden = true;
+    }
+
+    function show(i) {
+      index = (i + links.length) % links.length;
+      const a = links[index];
+      const thumb = a.querySelector('img');
+      img.src = a.getAttribute('href');
+      img.alt = thumb ? thumb.alt : '';
+      caption.textContent = thumb ? thumb.alt : '';
+      count.textContent = (index + 1) + ' / ' + links.length;
+    }
+
+    function open(i) {
+      lastFocus = document.activeElement;
+      show(i);
+      box.hidden = false;
+      document.documentElement.classList.add('lightbox-open');
+      btnClose.focus();
+    }
+
+    function close() {
+      box.hidden = true;
+      document.documentElement.classList.remove('lightbox-open');
+      img.removeAttribute('src');
+      if (lastFocus) lastFocus.focus();
+    }
+
+    links.forEach((a, i) => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        open(i);
+      });
+    });
+
+    btnClose.addEventListener('click', close);
+    btnPrev.addEventListener('click', () => show(index - 1));
+    btnNext.addEventListener('click', () => show(index + 1));
+
+    /* Click on the dark background (not on the photo or buttons) closes */
+    box.addEventListener('click', (e) => {
+      if (e.target === box || e.target.classList.contains('lb-figure')) close();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (box.hidden) return;
+      if (e.key === 'Escape') { close(); }
+      else if (e.key === 'ArrowLeft' && links.length > 1) { show(index - 1); }
+      else if (e.key === 'ArrowRight' && links.length > 1) { show(index + 1); }
+      else if (e.key === 'Tab') {
+        /* Keep keyboard focus inside the lightbox */
+        const items = [btnClose, btnPrev, btnNext].filter((b) => !b.hidden);
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+
+    /* Swipe left / right on touch screens */
+    let startX = 0;
+    box.addEventListener('touchstart', (e) => {
+      startX = e.changedTouches[0].clientX;
+    }, { passive: true });
+    box.addEventListener('touchend', (e) => {
+      if (links.length < 2) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 50) show(dx < 0 ? index + 1 : index - 1);
+    }, { passive: true });
   })();
 </script>
 </body>
