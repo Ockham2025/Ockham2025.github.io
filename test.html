@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>document.documentElement.classList.add('js');</script>
-<title>FRANCO на MRPL City 2021 | FRANCO</title>
-<meta name="description" content="Другий виступ FRANCO на фестивалі MRPL City у Маріуполі. Кілька слів про концерт і сетлист.">
-<meta property="og:title" content="FRANCO на MRPL City 2021 — FRANCO">
-<meta property="og:description" content="Виступ гурту на фестивалі MRPL City у Маріуполі. Фото, сетлист і трохи контексту.">
-<meta property="og:image" content="https://franco.com.ua/images/franco-mariupol-2021-01.jpg">
-<meta property="og:url" content="https://franco.com.ua/notes/mrpl-city-2021/">
+<title>FRANCO у Теплому Ламповому | FRANCO</title>
+<meta name="description" content="У 2021 році FRANCO зіграли концерт у клубі «Теплий Ламповий» після дворічної паузи у виступах.">
+<meta property="og:title" content="FRANCO у Теплому Ламповому — FRANCO">
+<meta property="og:description" content="FRANCO — концерт у клубі «Теплий Ламповий» 2021 року. Перший виступ гурту після тривалої перерви.">
+<meta property="og:image" content="https://franco.com.ua/images/franco-teplyy-lampovyy-2021.jpg">
+<meta property="og:url" content="https://franco.com.ua/notes/teplyy-lampovyy-2021">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/images/favicon-dot.png">
@@ -429,6 +429,46 @@ main {
 .lb-prev { left: 14px; }
 .lb-next { right: 14px; }
 
+/* ---------- "Window" (video) ---------- */
+.window {
+  margin: 10px 0 34px;
+  border: 1px solid var(--ink);
+  box-shadow: 8px 8px 0 rgba(230, 57, 70, .55);
+  text-align: left;
+}
+.window-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--ink);
+  color: #000;
+  font-family: var(--display);
+  font-size: 22px;
+  letter-spacing: 1px;
+  padding: 2px 10px;
+}
+/* 16:9 box for YouTube */
+.video-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+.video-wrap iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+/* Fixed-height box for embeds with their own size (e.g. Facebook video) */
+.embed-wrap { background: #000; }
+.embed-wrap iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+}
+
 /* ---------- Footer ---------- */
 footer {
   margin-top: 40px;
@@ -642,6 +682,7 @@ footer {
   .note-title { margin-bottom: 32px; }
   .note-body p { font-size: 14px; }
   .note-photos { gap: 12px; margin-top: 30px; }
+  .window { box-shadow: 5px 5px 0 rgba(230, 57, 70, .55); margin-bottom: 28px; }
 
   /* Lightbox: smaller controls, more room for the photo */
   .lightbox { padding: 56px 10px 60px; }
@@ -701,17 +742,23 @@ footer {
 <main>
   <a href="/notes/" class="back-link">← Усі нотатки</a>
 
-  <time class="note-date fade-in" datetime="2021-08-07">07.08.2021</time>
-  <h1 class="note-title glitch fade-in" data-text="> FRANCO на MRPL City 2021_"><span class="prompt" aria-hidden="true">&gt; </span>FRANCO на MRPL City 2021<span class="cursor" aria-hidden="true">_</span></h1>
+  <time class="note-date fade-in" datetime="2021-07-22">22.07.2021</time>
+  <h1 class="note-title glitch fade-in" data-text="> FRANCO у Теплому Ламповому_"><span class="prompt" aria-hidden="true">&gt; </span>FRANCO у Теплому Ламповому<span class="cursor" aria-hidden="true">_</span></h1>
 
   <div class="note-body fade-in">
-    <p>Другий раз на MRPL City. Знову Маріуполь, знайома сцена, трохи інший набір пісень. У сетлисті цього разу зібрали матеріал із різних періодів FRANCO. Деякі пісні давно не грали наживо, інші ще не встигли набриднути.</p>
+    <p>Два роки без виступів. Перший концерт після довгої паузи, і все як було: гітари, барабани, клавіші і ще трохи клавіш, джин-тонік. Просто музика.</p>
+    <p>Ми не очікували великих сюрпризів, просто повернення до звичних речей, і все пройшло за планом.</p>
   </div>
 
-  <div class="note-photos lead fade-in">
-    <a href="/images/franco-mariupol-2021-01.jpg"><img src="/images/franco-mariupol-2021-01.jpg" alt="Валентин Федишен (FRANCO) на фестивалі MRPL City, Маріуполь, серпень 2021" loading="lazy"></a>
-    <a href="/images/franco-mariupol-2021-02.jpg"><img src="/images/franco-mariupol-2021-02.jpg" alt="Вокаліст Валентин Федишен та барабанщик Сергій Гаврилов на сцені MRPL City Festival" loading="lazy"></a>
-    <a href="/images/franco-mariupol-2021-03.jpg"><img src="/images/franco-mariupol-2021-03.jpg" alt="Єгор Литвиненко (FRANCO) на фестивалі MRPL City, Маріуполь, серпень 2021" loading="lazy"></a>
+  <div class="note-photos single wide fade-in">
+    <a href="/images/franco-teplyy-lampovyy-2021.jpg"><img src="/images/franco-teplyy-lampovyy-2021.jpg" alt="Виступ гурту FRANCO у клубі Теплий Ламповий, 2021 рік" loading="lazy"></a>
+  </div>
+
+  <div class="window fade-in" style="margin-top: 34px;">
+    <div class="window-bar" aria-hidden="true"><span>337979974677872.mp4</span><span>[_][X]</span></div>
+    <div class="embed-wrap">
+      <iframe src="https://www.facebook.com/plugins/video.php?height=314&href=https%3A%2F%2Fwww.facebook.com%2Ffrancoband%2Fvideos%2F337979974677872%2F&show_text=false&width=560&t=0" title="FRANCO у Теплому Ламповому, 2021" height="314" style="border:none;overflow:hidden" scrolling="no" loading="lazy" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
+    </div>
   </div>
 </main>
 
