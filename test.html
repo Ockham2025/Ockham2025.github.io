@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>document.documentElement.classList.add('js');</script>
-<title>Зоряна Осінь (ВВ cover) | FRANCO</title>
-<meta name="description" content="FRANCO представили кавер на пісню «Зоряна осінь» гурту ВВ. Історія створення, реліз та нове прочитання української класики.">
-<meta property="og:title" content="Зоряна Осінь (ВВ cover) — FRANCO">
-<meta property="og:description" content="Нове прочитання «Зоряної осені» гурту ВВ від FRANCO. Кавер, у якому зустрічаються дві музичні епохи української сцени.">
-<meta property="og:image" content="https://franco.com.ua/images/franco-zoriana-osin.png">
-<meta property="og:url" content="https://franco.com.ua/notes/vv-cover/">
+<title>FRANCO на MRPL City 2021 | FRANCO</title>
+<meta name="description" content="Другий виступ FRANCO на фестивалі MRPL City у Маріуполі. Кілька слів про концерт і сетлист.">
+<meta property="og:title" content="FRANCO на MRPL City 2021 — FRANCO">
+<meta property="og:description" content="Виступ гурту на фестивалі MRPL City у Маріуполі. Фото, сетлист і трохи контексту.">
+<meta property="og:image" content="https://franco.com.ua/images/franco-mariupol-2021-01.jpg">
+<meta property="og:url" content="https://franco.com.ua/notes/mrpl-city-2021/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/images/favicon-dot.png">
@@ -43,7 +43,8 @@ body {
   overflow-x: hidden;
 }
 html.menu-open,
-body.menu-open { overflow: hidden; }
+body.menu-open,
+html.lightbox-open { overflow: hidden; }
 
 /* While the menu is open, hide the page itself so nothing shows through
    the translucent Safari toolbar */
@@ -137,6 +138,14 @@ body::before {
   93% { transform: translate(7px, 0); clip-path: inset(60% 0 10% 0); filter: drop-shadow(-5px 0 var(--accent)) drop-shadow(5px 0 var(--cyan)); }
   95% { transform: translate(-3px, 0); clip-path: inset(35% 0 40% 0); filter: hue-rotate(90deg); }
   97% { transform: none; clip-path: none; filter: none; }
+}
+@keyframes imgGlitchHover {
+  0%   { transform: none; filter: none; clip-path: none; }
+  20%  { transform: translate(-6px, 2px); filter: drop-shadow(5px 0 var(--accent)) drop-shadow(-5px 0 var(--cyan)); }
+  40%  { transform: translate(6px, -2px); clip-path: inset(30% 0 30% 0); }
+  60%  { transform: translate(-3px, 0); clip-path: none; filter: hue-rotate(90deg); }
+  80%  { transform: translate(3px, 1px); filter: hue-rotate(-90deg); }
+  100% { transform: none; filter: none; clip-path: none; }
 }
 
 /* ---------- Header ---------- */
@@ -308,37 +317,117 @@ main {
   text-shadow: -2px 0 var(--cyan), 2px 0 var(--accent);
 }
 
-/* ---------- "Window" (video) ---------- */
-.window {
-  margin: 10px 0 34px;
-  border: 1px solid var(--ink);
-  box-shadow: 8px 8px 0 rgba(230, 57, 70, .55);
-  text-align: left;
+/* ---------- Photos: grid of thumbnails, each opens in the lightbox ---------- */
+.note-photos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin: 38px 0 10px;
 }
-.window-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: var(--ink);
-  color: #000;
-  font-family: var(--display);
-  font-size: 22px;
-  letter-spacing: 1px;
-  padding: 2px 10px;
+.note-photos a {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid #3a3a3a;
+  box-shadow: -3px 0 0 var(--cyan), 3px 0 0 var(--accent);
+  cursor: zoom-in;
 }
-.video-wrap {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background: #000;
-}
-.video-wrap iframe {
-  position: absolute;
-  inset: 0;
+.note-photos img {
   width: 100%;
   height: 100%;
-  border: 0;
+  object-fit: cover;
+  display: block;
 }
+.note-photos a:hover img {
+  animation: imgGlitchHover .4s steps(1) 1;
+}
+/* "lead": the first photo spans the full width (use it for an odd number of photos, e.g. 3) */
+.note-photos.lead a:first-child {
+  grid-column: 1 / -1;
+  aspect-ratio: 16 / 9;
+}
+/* One photo: keeps its own proportions; by default centered and not wider than 400px (a cover) */
+.note-photos.single {
+  grid-template-columns: 1fr;
+  max-width: 400px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.note-photos.single a { aspect-ratio: auto; }
+.note-photos.single img { height: auto; }
+/* Add "wide" to a single photo to let it fill the whole text column */
+.note-photos.single.wide { max-width: none; }
+
+/* ---------- Lightbox ---------- */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 16px 64px;
+  background: rgba(5, 5, 5, .97);
+}
+.lightbox[hidden] { display: none; }
+.lb-figure {
+  margin: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.lb-img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(92vw, 1100px);
+  max-height: calc(100vh - 190px);
+  border: 1px solid #3a3a3a;
+  box-shadow: -4px 0 0 var(--cyan), 4px 0 0 var(--accent);
+}
+.lb-caption {
+  max-width: 720px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--dim);
+  text-align: center;
+}
+.lb-count {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: var(--dim);
+}
+.lb-btn {
+  position: absolute;
+  padding: 8px 14px;
+  background: rgba(5, 5, 5, .75);
+  border: 1px solid #555;
+  border-radius: 0;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+.lb-btn:hover {
+  background: var(--ink);
+  color: #000;
+  border-color: var(--ink);
+  box-shadow: -3px 0 0 var(--cyan), 3px 0 0 var(--accent);
+}
+.lb-btn[hidden] { display: none; }
+.lb-close { top: 14px; right: 14px; }
+.lb-prev,
+.lb-next { top: 50%; transform: translateY(-50%); }
+.lb-prev { left: 14px; }
+.lb-next { right: 14px; }
 
 /* ---------- Footer ---------- */
 footer {
@@ -552,7 +641,15 @@ footer {
   .back-link { font-size: 20px; margin-bottom: 28px; }
   .note-title { margin-bottom: 32px; }
   .note-body p { font-size: 14px; }
-  .window { box-shadow: 5px 5px 0 rgba(230, 57, 70, .55); margin-bottom: 28px; }
+  .note-photos { gap: 12px; margin-top: 30px; }
+
+  /* Lightbox: smaller controls, more room for the photo */
+  .lightbox { padding: 56px 10px 60px; }
+  .lb-img { max-width: 96vw; max-height: calc(100vh - 200px); }
+  .lb-btn { padding: 6px 12px; font-size: 24px; }
+  .lb-prev { left: 8px; }
+  .lb-next { right: 8px; }
+  .lb-close { top: 10px; right: 10px; }
 
   /* Footer: everything centered */
   footer { padding: 24px 15px 0; margin-top: 30px; text-align: center; }
@@ -604,21 +701,31 @@ footer {
 <main>
   <a href="/notes/" class="back-link">← Усі нотатки</a>
 
-  <time class="note-date fade-in" datetime="2022-12-13">13.12.2022</time>
-  <h1 class="note-title glitch fade-in" data-text="> Зоряна Осінь (ВВ cover)_"><span class="prompt" aria-hidden="true">&gt; </span>Зоряна Осінь (ВВ cover)<span class="cursor" aria-hidden="true">_</span></h1>
+  <time class="note-date fade-in" datetime="2021-08-07">07.08.2021</time>
+  <h1 class="note-title glitch fade-in" data-text="> FRANCO на MRPL City 2021_"><span class="prompt" aria-hidden="true">&gt; </span>FRANCO на MRPL City 2021<span class="cursor" aria-hidden="true">_</span></h1>
 
   <div class="note-body fade-in">
-    <p>FRANCO, бандура, Співочі Бабусі.</p>
-    <p>Наш експеримент. Ніколи не записували кавер-версій, ще й так... Кавер на одну з кращих українських пісень 2000-х від ВВ.</p>
+    <p>Другий раз на MRPL City. Знову Маріуполь, знайома сцена, трохи інший набір пісень. У сетлисті цього разу зібрали матеріал із різних періодів FRANCO. Деякі пісні давно не грали наживо, інші ще не встигли набриднути.</p>
   </div>
 
-  <div class="window fade-in" style="margin-top: 34px;">
-    <div class="window-bar" aria-hidden="true"><span>IbeuYpeBoww.mp4</span><span>[_][X]</span></div>
-    <div class="video-wrap">
-      <iframe src="https://www.youtube.com/embed/IbeuYpeBoww" title="FRANCO - Зоряна осінь (Воплі Відоплясова cover)" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-    </div>
+  <div class="note-photos lead fade-in">
+    <a href="/images/franco-mariupol-2021-01.jpg"><img src="/images/franco-mariupol-2021-01.jpg" alt="Валентин Федишен (FRANCO) на фестивалі MRPL City, Маріуполь, серпень 2021" loading="lazy"></a>
+    <a href="/images/franco-mariupol-2021-02.jpg"><img src="/images/franco-mariupol-2021-02.jpg" alt="Вокаліст Валентин Федишен та барабанщик Сергій Гаврилов на сцені MRPL City Festival" loading="lazy"></a>
+    <a href="/images/franco-mariupol-2021-03.jpg"><img src="/images/franco-mariupol-2021-03.jpg" alt="Єгор Литвиненко (FRANCO) на фестивалі MRPL City, Маріуполь, серпень 2021" loading="lazy"></a>
   </div>
 </main>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Перегляд фото" hidden>
+  <button type="button" class="lb-btn lb-close" aria-label="Закрити">X</button>
+  <button type="button" class="lb-btn lb-prev" aria-label="Попереднє фото">&lt;</button>
+  <figure class="lb-figure">
+    <img class="lb-img" src="" alt="">
+    <figcaption class="lb-caption"></figcaption>
+  </figure>
+  <button type="button" class="lb-btn lb-next" aria-label="Наступне фото">&gt;</button>
+  <div class="lb-count" aria-hidden="true"></div>
+</div>
+
 <footer>
   <div class="newsletter">
     <div class="newsletter-label">Іноді ми пишемо листи</div>
@@ -703,6 +810,96 @@ footer {
     const onChange = (e) => { if (e.matches) setMenu(false); };
     if (mq.addEventListener) mq.addEventListener('change', onChange);
     else if (mq.addListener) mq.addListener(onChange);
+  })();
+
+  /* Photo lightbox: click a thumbnail to open it, arrows / swipe / Esc to navigate */
+  (function () {
+    const links = Array.from(document.querySelectorAll('.note-photos a'));
+    const box = document.getElementById('lightbox');
+    if (!links.length || !box) return;
+
+    const img = box.querySelector('.lb-img');
+    const caption = box.querySelector('.lb-caption');
+    const count = box.querySelector('.lb-count');
+    const btnClose = box.querySelector('.lb-close');
+    const btnPrev = box.querySelector('.lb-prev');
+    const btnNext = box.querySelector('.lb-next');
+    let index = 0;
+    let lastFocus = null;
+
+    /* A single photo needs no arrows or counter */
+    if (links.length < 2) {
+      btnPrev.hidden = true;
+      btnNext.hidden = true;
+      count.hidden = true;
+    }
+
+    function show(i) {
+      index = (i + links.length) % links.length;
+      const a = links[index];
+      const thumb = a.querySelector('img');
+      img.src = a.getAttribute('href');
+      img.alt = thumb ? thumb.alt : '';
+      caption.textContent = thumb ? thumb.alt : '';
+      count.textContent = (index + 1) + ' / ' + links.length;
+    }
+
+    function open(i) {
+      lastFocus = document.activeElement;
+      show(i);
+      box.hidden = false;
+      document.documentElement.classList.add('lightbox-open');
+      btnClose.focus();
+    }
+
+    function close() {
+      box.hidden = true;
+      document.documentElement.classList.remove('lightbox-open');
+      img.removeAttribute('src');
+      if (lastFocus) lastFocus.focus();
+    }
+
+    links.forEach((a, i) => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        open(i);
+      });
+    });
+
+    btnClose.addEventListener('click', close);
+    btnPrev.addEventListener('click', () => show(index - 1));
+    btnNext.addEventListener('click', () => show(index + 1));
+
+    /* Click on the dark background (not on the photo or buttons) closes */
+    box.addEventListener('click', (e) => {
+      if (e.target === box || e.target.classList.contains('lb-figure')) close();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (box.hidden) return;
+      if (e.key === 'Escape') { close(); }
+      else if (e.key === 'ArrowLeft' && links.length > 1) { show(index - 1); }
+      else if (e.key === 'ArrowRight' && links.length > 1) { show(index + 1); }
+      else if (e.key === 'Tab') {
+        /* Keep keyboard focus inside the lightbox */
+        const items = [btnClose, btnPrev, btnNext].filter((b) => !b.hidden);
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+
+    /* Swipe left / right on touch screens */
+    let startX = 0;
+    box.addEventListener('touchstart', (e) => {
+      startX = e.changedTouches[0].clientX;
+    }, { passive: true });
+    box.addEventListener('touchend', (e) => {
+      if (links.length < 2) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 50) show(dx < 0 ? index + 1 : index - 1);
+    }, { passive: true });
   })();
 </script>
 </body>
