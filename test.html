@@ -4,19 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>document.documentElement.classList.add('js');</script>
-<title>Live 2020 — живий мініальбом FRANCO | FRANCO</title>
-<meta name="description" content="FRANCO випустили свій перший живий мініальбом Live 2020. Чотири пісні, записані у грудні 2020 року на київській студії Kaska.">
-<meta property="og:title" content="Live 2020 — FRANCO">
-<meta property="og:description" content="Перший живий мініальбом FRANCO. Чотири пісні, зіграні та записані наживо на студії Kaska у грудні 2020 року.">
-<meta property="og:image" content="https://franco.com.ua/images/franco-live-2020-001.jpg">
-<meta property="og:url" content="https://franco.com.ua/notes/live-2020/">
-<link rel="canonical" href="https://franco.com.ua/notes/live-2020/">
-<meta property="og:type" content="article">
-<meta property="article:published_time" content="2021-06-14">
-<meta name="twitter:title" content="Live 2020 — живий мініальбом FRANCO — FRANCO">
-<meta name="twitter:description" content="«Live 2020» — перший живий мініальбом FRANCO. Чотири пісні, записані у грудні 2020 року на студії Kaska.">
-<meta name="twitter:image" content="https://franco.com.ua/images/franco-live-2020-001.jpg">
-<meta name="twitter:card" content="summary_large_image">
+<title>Перша розмова про Машу — FRANCO</title>
+<meta name="description" content="Валентин Федишен та Єгор Литвиненко в ефірі: слухали «Машу» й говорили про пісню.">
+<meta property="og:title" content="Перша розмова про Машу — FRANCO">
+<meta property="og:description" content="«Маша» в ефірі, розмова про пісню та трохи музики поза студією.">
 <link rel="icon" type="image/png" href="/images/favicon-dot.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -351,6 +342,13 @@ main {
   grid-column: 1 / -1;
   aspect-ratio: 16 / 9;
 }
+/* "stack": photos one above the other, full width, in their own proportions */
+.note-photos.stack {
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+.note-photos.stack a { aspect-ratio: auto; }
+.note-photos.stack img { height: auto; }
 /* One photo: keeps its own proportions; by default centered and not wider than 400px (a cover) */
 .note-photos.single {
   grid-template-columns: 1fr;
@@ -362,14 +360,6 @@ main {
 .note-photos.single img { height: auto; }
 /* Add "wide" to a single photo to let it fill the whole text column */
 .note-photos.single.wide { max-width: none; }
-
-/* Small attribution line under photos */
-.photo-credit {
-  margin-top: 16px;
-  font-size: 12px;
-  font-style: italic;
-  color: var(--dim);
-}
 
 /* ---------- Lightbox ---------- */
 .lightbox {
@@ -441,46 +431,6 @@ main {
 .lb-next { top: 50%; transform: translateY(-50%); }
 .lb-prev { left: 14px; }
 .lb-next { right: 14px; }
-
-/* ---------- "Window" (video) ---------- */
-.window {
-  margin: 10px 0 34px;
-  border: 1px solid var(--ink);
-  box-shadow: 8px 8px 0 rgba(230, 57, 70, .55);
-  text-align: left;
-}
-.window-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: var(--ink);
-  color: #000;
-  font-family: var(--display);
-  font-size: 22px;
-  letter-spacing: 1px;
-  padding: 2px 10px;
-}
-/* 16:9 box for YouTube */
-.video-wrap {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background: #000;
-}
-.video-wrap iframe {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-/* Fixed-height box for embeds with their own size (e.g. Facebook video) */
-.embed-wrap { background: #000; }
-.embed-wrap iframe {
-  display: block;
-  width: 100%;
-  border: 0;
-}
 
 /* ---------- Footer ---------- */
 footer {
@@ -695,7 +645,7 @@ footer {
   .note-title { margin-bottom: 32px; }
   .note-body p { font-size: 14px; }
   .note-photos { gap: 12px; margin-top: 30px; }
-  .window { box-shadow: 5px 5px 0 rgba(230, 57, 70, .55); margin-bottom: 28px; }
+  .note-photos.stack { gap: 18px; }
 
   /* Lightbox: smaller controls, more room for the photo */
   .lightbox { padding: 56px 10px 60px; }
@@ -755,35 +705,17 @@ footer {
 <main>
   <a href="/notes/" class="back-link">← Усі нотатки</a>
 
-  <time class="note-date fade-in" datetime="2021-06-14">14.06.2021</time>
-  <h1 class="note-title glitch fade-in" data-text="> Live 2020 — живий мініальбом FRANCO_"><span class="prompt" aria-hidden="true">&gt; </span>Live 2020 — живий мініальбом FRANCO<span class="cursor" aria-hidden="true">_</span></h1>
+  <time class="note-date fade-in" datetime="2021-03-14">14.03.2021</time>
+  <h1 class="note-title glitch fade-in" data-text="> Перша розмова про Машу_"><span class="prompt" aria-hidden="true">&gt; </span>Перша розмова про Машу<span class="cursor" aria-hidden="true">_</span></h1>
 
   <div class="note-body fade-in">
-    <p>Представляємо наш перший живий мініальбом — <em>Live 2020</em>.</p>
-    <p>У ньому чотири пісні, записані у грудні 2020 року на київській студії Kaska. Ми просто зібрались і зіграли кілька треків наживо. Без додаткових записів і студійних овердабів.</p>
-    <p>Слухати: <a href="https://ffm.to/live2020-franco" target="_blank" rel="noopener noreferrer">https://ffm.to/live2020-franco</a></p>
+    <p>Валентин Федишен та Єгор Литвиненко слухали «Машу» в ефірі й говорили про пісню. Без особливого порядку денного. Просто музика, розмова і відчуття, що все відбувається саме зараз. Не в якомусь уявному майбутньому, до якого ми постійно намагаємося дістатися.</p>
   </div>
 
-  <div class="note-photos single fade-in">
-    <a href="/images/franco-live-2020.jpg"><img src="/images/franco-live-2020.jpg" alt="Обкладинка мініальбому LIVE 2020 гурту FRANCO, 2021 рік" loading="lazy"></a>
+  <div class="note-photos stack fade-in">
+    <a href="/images/franco-masha-radio-promin-01.jpg"><img src="/images/franco-masha-radio-promin-01.jpg" alt="Валентин Федишен та Єгор Литвиненко (FRANCO) на радіо Промінь, презентація синглу Маша, березень 2021" loading="lazy"></a>
+    <a href="/images/franco-masha-radio-promin-02.jpg"><img src="/images/franco-masha-radio-promin-02.jpg" alt="FRANCO на радіо Промінь під час інтерв'ю про сингл Маша, березень 2021" loading="lazy"></a>
   </div>
-
-  <div class="window fade-in" style="margin-top: 34px;">
-    <div class="window-bar" aria-hidden="true"><span>rV7wzS-8fI4.mp4</span><span>[_][X]</span></div>
-    <div class="video-wrap">
-      <iframe src="https://www.youtube.com/embed/rV7wzS-8fI4" title="FRANCO - Може я (Live @ Kaska)" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-    </div>
-  </div>
-
-  <div class="note-photos fade-in">
-    <a href="/images/franco-live-2020-001.jpg"><img src="/images/franco-live-2020-001.jpg" alt="Валентин Федишен та Єгор Литвиненко (FRANCO) під час запису LIVE 2020 на студії Kaska, грудень 2020" loading="lazy"></a>
-    <a href="/images/franco-live-2020-002.jpg"><img src="/images/franco-live-2020-002.jpg" alt="Антон Блащук (FRANCO) з бас-гітарою на записі LIVE 2020 на студії Kaska, грудень 2020" loading="lazy"></a>
-    <a href="/images/franco-live-2020-003.jpg"><img src="/images/franco-live-2020-003.jpg" alt="Валентин Федишен (FRANCO) грає на Fender Rhodes на студії Kaska під час запису LIVE 2020, грудень 2020" loading="lazy"></a>
-    <a href="/images/franco-live-2020-004.jpg"><img src="/images/franco-live-2020-004.jpg" alt="Зосереджений Валентин Федишен (FRANCO) під час творчого процесу запису на студії Kaska" loading="lazy"></a>
-    <a href="/images/franco-live-2020-005.jpg"><img src="/images/franco-live-2020-005.jpg" alt="Творча перерва Єгора Литвиненка на студії Kaska під час запису LIVE 2020 гурту FRANCO" loading="lazy"></a>
-    <a href="/images/franco-live-2020-006.jpg"><img src="/images/franco-live-2020-006.jpg" alt="Валентин Федишен (FRANCO) за клавішними під час запису LIVE 2020 на студії Kaska, грудень 2020" loading="lazy"></a>
-  </div>
-  <p class="photo-credit">Промо-фото — Роман Кетков</p>
 </main>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Перегляд фото" hidden>
