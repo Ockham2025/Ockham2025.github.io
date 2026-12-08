@@ -1,909 +1,402 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script>document.documentElement.classList.add('js');</script>
-<title>Перша розмова про Машу — FRANCO</title>
-<meta name="description" content="Валентин Федишен та Єгор Литвиненко в ефірі: слухали «Машу» й говорили про пісню.">
-<meta property="og:title" content="Перша розмова про Машу — FRANCO">
-<meta property="og:description" content="«Маша» в ефірі, розмова про пісню та трохи музики поза студією.">
-<link rel="icon" type="image/png" href="/images/favicon-dot.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<style>
-:root {
-  --bg: #050505;
-  --ink: #d9d9d9;
-  --dim: #777;
-  --accent: #e63946;
-  --cyan: #00e5ff;
-  --display: 'VT323', 'Courier New', monospace;
-  --body: 'IBM Plex Mono', 'Courier New', monospace;
-}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FRANCO — 01 Monolith Contours</title>
+  <style>
+    :root {
+      --bg: #070708;
+      --fg: #f2f2f0;
+      --muted: rgba(242, 242, 240, 0.55);
+      --panel-bg: rgba(12, 12, 14, 0.78);
+      --border: rgba(242, 242, 240, 0.16);
+      --accent: #c8b28e; /* стриманий теплий акцент */
+    }
 
-* { margin: 0; padding: 0; box-sizing: border-box; }
-html { scroll-behavior: smooth; background: var(--bg); }
-html, body { height: 100%; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-body {
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--body);
-  font-size: 15px;
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  overflow-x: hidden;
-}
-html.menu-open,
-body.menu-open,
-html.lightbox-open { overflow: hidden; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", sans-serif;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
 
-/* While the menu is open, hide the page itself so nothing shows through
-   the translucent Safari toolbar */
-html.menu-open main,
-html.menu-open footer {
-  visibility: hidden;
-}
-html.menu-open,
-html.menu-open body {
-  background: #050505;
-}
+    /* Контейнер 9:16 вписується у висоту вікна, зберігаючи пропорції */
+    .stage {
+      position: relative;
+      height: 100vh;
+      aspect-ratio: 9 / 16;
+      max-width: 100vw;
+      background: var(--bg);
+      box-shadow: 0 0 80px rgba(0, 0, 0, 0.9);
+      overflow: hidden;
+    }
 
-::selection { background: var(--accent); color: #000; }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
 
-a:focus-visible,
-button:focus-visible {
-  outline: 1px dashed var(--accent);
-  outline-offset: 3px;
-}
+    /* Панель керування — ховається клавішею H для чистого запису */
+    .hud {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 268px;
+      background: var(--panel-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+      font-size: 12px;
+      line-height: 1.4;
+      z-index: 20;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
 
-/* ---------- CRT: scanlines ---------- */
-body::before {
-  content: '';
-  position: fixed;
-  top: 0; left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 100;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, .035) 0,
-    rgba(255, 255, 255, .035) 1px,
-    transparent 1px,
-    transparent 3px
-  );
-}
+    .hud.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px);
+    }
 
-/* ---------- Fade-in (progressive enhancement) ---------- */
-.fade-in { opacity: 1; }
-.js .fade-in { opacity: 0; }
-.js .fade-in.is-visible { animation: flickerIn .6s steps(1) forwards; }
-@keyframes flickerIn {
-  0%   { opacity: 0; }
-  15%  { opacity: 1; }
-  30%  { opacity: .15; }
-  45%  { opacity: 1; }
-  60%  { opacity: .4; }
-  100% { opacity: 1; }
-}
+    .hud-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 11px;
+    }
 
-/* ---------- Text glitch (RGB split) ---------- */
-.glitch { position: relative; }
-.glitch::before,
-.glitch::after {
-  content: attr(data-text);
-  position: absolute;
-  inset: 0;
-  clip-path: inset(0 0 100% 0);
-  pointer-events: none;
-}
-.glitch::before {
-  color: var(--cyan);
-  transform: translateX(-4px);
-  animation: glitchA 5s steps(1) infinite;
-}
-.glitch::after {
-  color: var(--accent);
-  transform: translateX(4px);
-  animation: glitchB 5s steps(1) infinite;
-}
-@keyframes glitchA {
-  0%, 88%, 100% { clip-path: inset(0 0 100% 0); }
-  89% { clip-path: inset(10% 0 62% 0); }
-  91% { clip-path: inset(55% 0 20% 0); }
-  93% { clip-path: inset(80% 0 4% 0); }
-  95% { clip-path: inset(30% 0 45% 0); }
-}
-@keyframes glitchB {
-  0%, 89%, 100% { clip-path: inset(0 0 100% 0); }
-  90% { clip-path: inset(60% 0 15% 0); }
-  92% { clip-path: inset(5% 0 75% 0); }
-  94% { clip-path: inset(40% 0 35% 0); }
-  96% { clip-path: inset(85% 0 2% 0); }
-}
+    .hud-header span {
+      color: var(--muted);
+      font-size: 10px;
+    }
 
-/* ---------- Image glitch ---------- */
-@keyframes imgGlitch {
-  0%, 90%, 100% { transform: none; clip-path: none; filter: none; }
-  91% { transform: translate(-6px, 0); clip-path: inset(15% 0 55% 0); filter: drop-shadow(5px 0 var(--accent)) drop-shadow(-5px 0 var(--cyan)); }
-  93% { transform: translate(7px, 0); clip-path: inset(60% 0 10% 0); filter: drop-shadow(-5px 0 var(--accent)) drop-shadow(5px 0 var(--cyan)); }
-  95% { transform: translate(-3px, 0); clip-path: inset(35% 0 40% 0); filter: hue-rotate(90deg); }
-  97% { transform: none; clip-path: none; filter: none; }
-}
-@keyframes imgGlitchHover {
-  0%   { transform: none; filter: none; clip-path: none; }
-  20%  { transform: translate(-6px, 2px); filter: drop-shadow(5px 0 var(--accent)) drop-shadow(-5px 0 var(--cyan)); }
-  40%  { transform: translate(6px, -2px); clip-path: inset(30% 0 30% 0); }
-  60%  { transform: translate(-3px, 0); clip-path: none; filter: hue-rotate(90deg); }
-  80%  { transform: translate(3px, 1px); filter: hue-rotate(-90deg); }
-  100% { transform: none; filter: none; clip-path: none; }
-}
+    .control {
+      margin-bottom: 10px;
+    }
 
-/* ---------- Header ---------- */
-header {
-  width: 100%;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 32px 20px 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px 30px;
-  position: relative;
-}
-header a { display: inline-block; }
-header .logo { display: block; flex-shrink: 0; }
-header img {
-  display: block;
-  width: clamp(220px, 26vw, 280px);
-  max-width: 100%;
-  height: auto;
-  animation: imgGlitch 7s steps(1) infinite;
-}
-nav {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 8px clamp(16px, 2.4vw, 28px);
-  flex-wrap: nowrap;
-}
-nav a {
-  color: var(--ink);
-  text-decoration: none;
-  font-family: var(--display);
-  font-size: 22px;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  padding: 0 4px;
-  white-space: nowrap;
-}
-nav a::before { content: '[ '; color: var(--dim); }
-nav a::after  { content: ' ]'; color: var(--dim); }
-nav a:hover {
-  color: var(--ink);
-  text-shadow: -2px 0 var(--cyan), 2px 0 var(--accent);
-}
-nav a:hover::before,
-nav a:hover::after { color: var(--accent); }
+    .control label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-size: 11px;
+    }
 
-/* Language switcher: small link in the top right corner of the header on desktop */
-nav a.lang-switch {
-  position: absolute;
-  top: 8px;
-  right: 20px;
-  font-size: 18px;
-  color: var(--dim);
-}
-nav a.lang-switch:hover { color: var(--ink); }
+    .control label strong {
+      color: var(--fg);
+      font-weight: 500;
+    }
 
-/* Hamburger button (hidden on desktop) */
-.nav-toggle {
-  display: none;
-  position: relative;
-  z-index: 95;
-  flex-shrink: 0;
-  width: 46px;
-  height: 46px;
-  padding: 0;
-  background: transparent;
-  border: 1px solid #555;
-  border-radius: 0;
-  color: var(--ink);
-  cursor: pointer;
-}
-.nav-toggle span {
-  position: absolute;
-  left: 11px;
-  right: 11px;
-  height: 2px;
-  background: currentColor;
-  transition: transform .2s steps(3), opacity .2s steps(3);
-}
-.nav-toggle span:nth-child(1) { top: 14px; }
-.nav-toggle span:nth-child(2) { top: 21px; }
-.nav-toggle span:nth-child(3) { top: 28px; }
-.nav-toggle:hover {
-  background: var(--ink);
-  color: #000;
-  border-color: var(--ink);
-  box-shadow: -3px 0 0 var(--cyan), 3px 0 0 var(--accent);
-}
-.nav-toggle[aria-expanded="true"] { border-color: var(--accent); }
-.nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-.nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
-.nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--fg);
+      cursor: pointer;
+    }
 
-/* ---------- Content ---------- */
-main {
-  flex: 1;
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 60px 20px 80px;
-  width: 100%;
-}
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 10px 0 12px;
+      font-size: 11px;
+      color: var(--muted);
+    }
 
-.back-link {
-  display: inline-block;
-  font-family: var(--display);
-  font-size: 22px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--dim);
-  text-decoration: none;
-  margin-bottom: 34px;
-}
-.back-link::before { content: '[ '; }
-.back-link::after  { content: ' ]'; }
-.back-link:hover {
-  color: var(--ink);
-  text-shadow: -2px 0 var(--cyan), 2px 0 var(--accent);
-}
+    .row input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
 
-.note-date {
-  display: block;
-  font-family: var(--body);
-  font-size: 13px;
-  letter-spacing: 2px;
-  color: var(--dim);
-  margin-bottom: 14px;
-}
-.note-date::before { content: '['; }
-.note-date::after  { content: ']'; }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
 
-/* Title: prompt and cursor are real spans so the glitch overlay can use ::before/::after */
-.note-title {
-  font-family: var(--display);
-  font-weight: 400;
-  color: var(--ink);
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  line-height: 1;
-  font-size: clamp(36px, 7vw, 64px);
-  margin-bottom: 44px;
-}
-.note-title .prompt,
-.note-title .cursor { color: var(--accent); }
-.note-title .cursor { animation: blink 1s steps(1) infinite; }
-@keyframes blink {
-  50% { opacity: 0; }
-}
+    button {
+      background: transparent;
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 7px 8px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
 
-/* ---------- Note body ---------- */
-.note-body p {
-  font-size: 15px;
-  line-height: 1.85;
-  color: #aaa;
-  margin-bottom: 22px;
-}
-.note-body p:last-child { margin-bottom: 0; }
-.note-body em { color: var(--ink); font-style: italic; }
-.note-body a {
-  color: var(--accent);
-  text-decoration: none;
-  border-bottom: 1px dashed var(--accent);
-}
-.note-body a:hover {
-  color: var(--ink);
-  border-bottom-color: var(--ink);
-  text-shadow: -2px 0 var(--cyan), 2px 0 var(--accent);
-}
+    button:hover {
+      background: rgba(242, 242, 240, 0.08);
+      border-color: rgba(242, 242, 240, 0.35);
+    }
 
-/* ---------- Photos: grid of thumbnails, each opens in the lightbox ---------- */
-.note-photos {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px;
-  margin: 38px 0 10px;
-}
-.note-photos a {
-  display: block;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border: 1px solid #3a3a3a;
-  box-shadow: -3px 0 0 var(--cyan), 3px 0 0 var(--accent);
-  cursor: zoom-in;
-}
-.note-photos img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.note-photos a:hover img {
-  animation: imgGlitchHover .4s steps(1) 1;
-}
-/* "lead": the first photo spans the full width (use it for an odd number of photos, e.g. 3) */
-.note-photos.lead a:first-child {
-  grid-column: 1 / -1;
-  aspect-ratio: 16 / 9;
-}
-/* "stack": photos one above the other, full width, in their own proportions */
-.note-photos.stack {
-  grid-template-columns: 1fr;
-  gap: 24px;
-}
-.note-photos.stack a { aspect-ratio: auto; }
-.note-photos.stack img { height: auto; }
-/* One photo: keeps its own proportions; by default centered and not wider than 400px (a cover) */
-.note-photos.single {
-  grid-template-columns: 1fr;
-  max-width: 400px;
-  margin-left: auto;
-  margin-right: auto;
-}
-.note-photos.single a { aspect-ratio: auto; }
-.note-photos.single img { height: auto; }
-/* Add "wide" to a single photo to let it fill the whole text column */
-.note-photos.single.wide { max-width: none; }
-
-/* ---------- Lightbox ---------- */
-.lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 60px 16px 64px;
-  background: rgba(5, 5, 5, .97);
-}
-.lightbox[hidden] { display: none; }
-.lb-figure {
-  margin: 0;
-  max-width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-}
-.lb-img {
-  display: block;
-  width: auto;
-  height: auto;
-  max-width: min(92vw, 1100px);
-  max-height: calc(100vh - 190px);
-  border: 1px solid #3a3a3a;
-  box-shadow: -4px 0 0 var(--cyan), 4px 0 0 var(--accent);
-}
-.lb-caption {
-  max-width: 720px;
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--dim);
-  text-align: center;
-}
-.lb-count {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 18px;
-  text-align: center;
-  font-size: 13px;
-  letter-spacing: 2px;
-  color: var(--dim);
-}
-.lb-btn {
-  position: absolute;
-  padding: 8px 14px;
-  background: rgba(5, 5, 5, .75);
-  border: 1px solid #555;
-  border-radius: 0;
-  color: var(--ink);
-  font-family: var(--display);
-  font-size: 26px;
-  line-height: 1;
-  cursor: pointer;
-}
-.lb-btn:hover {
-  background: var(--ink);
-  color: #000;
-  border-color: var(--ink);
-  box-shadow: -3px 0 0 var(--cyan), 3px 0 0 var(--accent);
-}
-.lb-btn[hidden] { display: none; }
-.lb-close { top: 14px; right: 14px; }
-.lb-prev,
-.lb-next { top: 50%; transform: translateY(-50%); }
-.lb-prev { left: 14px; }
-.lb-next { right: 14px; }
-
-/* ---------- Footer ---------- */
-footer {
-  margin-top: 40px;
-  padding: 28px 20px 0;
-  position: relative;
-  border-top: 1px dashed #444;
-}
-
-/* Level 1: newsletter */
-.newsletter {
-  max-width: 1100px;
-  margin: 0 auto;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 14px 24px;
-  padding-bottom: 24px;
-}
-.newsletter-label {
-  font-family: var(--display);
-  font-size: 26px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--ink);
-}
-.newsletter-label::before { content: '> '; color: var(--accent); }
-.newsletter-form {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-}
-.newsletter-input {
-  background: transparent;
-  border: 1px solid #555;
-  color: var(--ink);
-  padding: 12px 16px;
-  font-family: var(--body);
-  font-size: 15px;
-  min-width: 280px;
-  border-radius: 0;
-  caret-color: var(--accent);
-}
-.newsletter-input::placeholder { color: #666; }
-.newsletter-input:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: -3px 0 0 var(--cyan), 3px 0 0 var(--accent);
-}
-.newsletter-btn {
-  padding: 12px 26px;
-  border: 1px solid var(--ink);
-  background: transparent;
-  color: var(--ink);
-  font-family: var(--display);
-  font-size: 22px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  cursor: pointer;
-  border-radius: 0;
-}
-.newsletter-btn:hover {
-  background: var(--ink);
-  color: #000;
-  box-shadow: -3px 0 0 var(--cyan), 3px 0 0 var(--accent);
-}
-
-/* Level 2: socials + service links */
-.footer-top {
-  max-width: 1100px;
-  margin: 0 auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 14px 24px;
-  padding-bottom: 20px;
-}
-.footer-socials {
-  display: flex;
-  gap: 20px;
-}
-.footer-socials a {
-  color: var(--ink);
-  font-size: 20px;
-  text-decoration: none;
-}
-.footer-socials a:hover {
-  color: var(--accent);
-  text-shadow: -2px 0 var(--cyan), 2px 0 var(--accent);
-}
-.footer-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 22px;
-}
-.footer-links a {
-  font-family: var(--body);
-  font-size: 13px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  text-decoration: none;
-  white-space: nowrap;
-  color: #808080;
-}
-.footer-links a::before { content: '[ '; }
-.footer-links a::after  { content: ' ]'; }
-.footer-links a:hover {
-  color: var(--ink);
-  text-shadow: -2px 0 var(--cyan), 2px 0 var(--accent);
-}
-
-/* Level 3: copyright */
-.footer-bottom {
-  max-width: 1100px;
-  margin: 0 auto;
-  text-align: center;
-  color: #666;
-  font-size: 13px;
-  padding: 12px 0 16px;
-  border-top: 1px solid #222;
-}
-.footer-bottom::after {
-  content: '_';
-  animation: blink 1s steps(1) infinite;
-}
-
-/* ---------- Tablet / mobile: header + hamburger ---------- */
-@media (max-width: 900px) {
-  /* Without JS: logo centered, menu below (may wrap) */
-  header {
-    flex-direction: column;
-    justify-content: center;
-    gap: 16px;
-    padding: 30px 15px 0;
-  }
-  header img { width: 240px; }
-  nav {
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 6px 18px;
-  }
-  nav a { font-size: 20px; }
-
-  /* Language switcher joins the normal menu flow */
-  nav a.lang-switch {
-    position: static;
-    font-size: 20px;
-  }
-
-  /* With JS: logo left, hamburger right */
-  .js header {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    padding: 20px 15px 0;
-  }
-  .js header img { width: 200px; }
-  .js .nav-toggle { display: block; }
-
-  /* Fullscreen menu: solid background covering the whole screen */
-  .js nav {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 90;
-    flex-direction: column;
-    flex-wrap: nowrap;
-    justify-content: center;
-    align-items: center;
-    gap: 30px;
-    padding: 80px 20px;
-    background: #050505;
-    box-shadow: 0 0 0 100vmax #050505;
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition: opacity .2s steps(3), visibility 0s linear .2s;
-  }
-  .js nav.is-open {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transition: opacity .2s steps(3);
-  }
-  .js nav a { font-size: 30px; }
-
-  /* In the fullscreen menu the language switcher sits under the last item, behind a dashed line */
-  .js nav a.lang-switch {
-    padding-top: 24px;
-    border-top: 1px dashed #444;
-    font-size: 26px;
-  }
-
-  /* Close button stays pinned top right while the menu is open */
-  .js .nav-toggle[aria-expanded="true"] {
-    position: fixed;
-    top: 20px;
-    right: 15px;
-  }
-}
-
-/* ---------- Mobile ---------- */
-@media (max-width: 600px) {
-  main { padding: 40px 15px 55px; }
-  .back-link { font-size: 20px; margin-bottom: 28px; }
-  .note-title { margin-bottom: 32px; }
-  .note-body p { font-size: 14px; }
-  .note-photos { gap: 12px; margin-top: 30px; }
-  .note-photos.stack { gap: 18px; }
-
-  /* Lightbox: smaller controls, more room for the photo */
-  .lightbox { padding: 56px 10px 60px; }
-  .lb-img { max-width: 96vw; max-height: calc(100vh - 200px); }
-  .lb-btn { padding: 6px 12px; font-size: 24px; }
-  .lb-prev { left: 8px; }
-  .lb-next { right: 8px; }
-  .lb-close { top: 10px; right: 10px; }
-
-  /* Footer: everything centered */
-  footer { padding: 24px 15px 0; margin-top: 30px; text-align: center; }
-  .newsletter {
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    gap: 12px;
-  }
-  .newsletter-label { text-align: center; }
-  .newsletter-form { flex-direction: column; align-items: center; width: 100%; }
-  .newsletter-input { width: 100%; max-width: 320px; min-width: 0; }
-  .footer-top {
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    gap: 16px;
-  }
-  .footer-socials { flex-wrap: wrap; justify-content: center; }
-  .footer-links { justify-content: center; gap: 8px 16px; }
-  .footer-bottom { text-align: center; }
-}
-
-/* ---------- Reduced motion ---------- */
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto !important; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  .js .fade-in { opacity: 1; }
-}
-</style>
+    .hint {
+      margin-top: 10px;
+      font-size: 10px;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
 </head>
 <body>
-
-<header>
-  <a href="/" class="logo"><img src="/images/francologo.png" alt="FRANCO"></a>
-  <button type="button" class="nav-toggle" aria-label="Відкрити меню" aria-expanded="false" aria-controls="site-nav">
-    <span></span><span></span><span></span>
-  </button>
-  <nav id="site-nav" aria-label="Головне меню">
-    <a href="/music/">Музика</a>
-    <a href="/videos/">Відео</a>
-    <a href="/notes/">Нотатки</a>
-    <a href="/about/">Про гурт</a>
-    <a class="lang-switch" href="/en/" hreflang="en" lang="en" aria-label="English version">EN</a>
-  </nav>
-</header>
-<main>
-  <a href="/notes/" class="back-link">← Усі нотатки</a>
-
-  <time class="note-date fade-in" datetime="2021-03-14">14.03.2021</time>
-  <h1 class="note-title glitch fade-in" data-text="> Перша розмова про Машу_"><span class="prompt" aria-hidden="true">&gt; </span>Перша розмова про Машу<span class="cursor" aria-hidden="true">_</span></h1>
-
-  <div class="note-body fade-in">
-    <p>Валентин Федишен та Єгор Литвиненко слухали «Машу» в ефірі й говорили про пісню. Без особливого порядку денного. Просто музика, розмова і відчуття, що все відбувається саме зараз. Не в якомусь уявному майбутньому, до якого ми постійно намагаємося дістатися.</p>
+  <div class="stage">
+    <canvas id="canvas"></canvas>
   </div>
 
-  <div class="note-photos stack fade-in">
-    <a href="/images/franco-masha-radio-promin-01.jpg"><img src="/images/franco-masha-radio-promin-01.jpg" alt="Валентин Федишен та Єгор Литвиненко (FRANCO) на радіо Промінь, презентація синглу Маша, березень 2021" loading="lazy"></a>
-    <a href="/images/franco-masha-radio-promin-02.jpg"><img src="/images/franco-masha-radio-promin-02.jpg" alt="FRANCO на радіо Промінь під час інтерв'ю про сингл Маша, березень 2021" loading="lazy"></a>
-  </div>
-</main>
-
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Перегляд фото" hidden>
-  <button type="button" class="lb-btn lb-close" aria-label="Закрити">X</button>
-  <button type="button" class="lb-btn lb-prev" aria-label="Попереднє фото">&lt;</button>
-  <figure class="lb-figure">
-    <img class="lb-img" src="" alt="">
-    <figcaption class="lb-caption"></figcaption>
-  </figure>
-  <button type="button" class="lb-btn lb-next" aria-label="Наступне фото">&gt;</button>
-  <div class="lb-count" aria-hidden="true"></div>
-</div>
-
-<footer>
-  <div class="newsletter">
-    <div class="newsletter-label">Іноді ми пишемо листи</div>
-    <form action="https://franco.us4.list-manage.com/subscribe/post?u=f4599b9a7dff59f0ab065b38d&amp;id=b569df38bc&amp;f_id=00444ee3f0" method="post" target="_blank" class="newsletter-form">
-      <input type="email" name="EMAIL" placeholder="Твій email" aria-label="Твоя електронна адреса" autocomplete="email" required class="newsletter-input">
-      <div style="position: absolute; left: -5000px;" aria-hidden="true">
-        <input type="text" name="b_f4599b9a7dff59f0ab065b38d_b569df38bc" tabindex="-1" value="">
-      </div>
-      <button type="submit" class="newsletter-btn">Підписатись</button>
-    </form>
-  </div>
-  <div class="footer-top">
-    <div class="footer-socials">
-      <a href="https://open.spotify.com/artist/4dVvyUBS8H70Meuw9n4lhw" target="_blank" rel="noopener noreferrer" aria-label="Spotify"><i class="fa-brands fa-spotify"></i></a>
-      <a href="https://music.apple.com/ua/artist/franco/1098769283?l=uk" target="_blank" rel="noopener noreferrer" aria-label="Apple Music"><i class="fa-brands fa-apple"></i></a>
-      <a href="https://francoband.bandcamp.com" target="_blank" rel="noopener noreferrer" aria-label="Bandcamp"><i class="fa-brands fa-bandcamp"></i></a>
-      <a href="https://www.youtube.com/channel/UCk6v9L8YVHV8B0qeUE-ND-g" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
-      <a href="https://www.instagram.com/francoband/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+  <aside class="hud" id="hud">
+    <div class="hud-header">
+      <div>FRANCO · 01</div>
+      <span>9:16 · 1080×1920</span>
     </div>
-    <div class="footer-links">
-      <a href="/privacy-policy/">Політика конфіденційності</a>
-      <a href="/reach-us/">Контакти</a>
-    </div>
-  </div>
-  <div class="footer-bottom">
-    &copy; 2011–2027 FRANCO
-  </div>
-</footer>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "830a47a27072481b9885e0675f015796"}'></script><!-- End Cloudflare Web Analytics -->
-<script>
-  /* Fade-in on scroll */
-  const fadeItems = document.querySelectorAll('.fade-in');
 
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
+    <div class="control">
+      <label><span>Швидкість руху</span><strong id="val-speed">0.18</strong></label>
+      <input id="speed" type="range" min="0.02" max="1.0" step="0.01" value="0.18" />
+    </div>
+
+    <div class="control">
+      <label><span>Щільність ліній</span><strong id="val-lines">34</strong></label>
+      <input id="lines" type="range" min="12" max="70" step="1" value="34" />
+    </div>
+
+    <div class="control">
+      <label><span>Амплітуда деформації</span><strong id="val-amp">95</strong></label>
+      <input id="amp" type="range" min="10" max="220" step="1" value="95" />
+    </div>
+
+    <div class="control">
+      <label><span>Зернистість</span><strong id="val-grain">0.08</strong></label>
+      <input id="grain" type="range" min="0" max="0.25" step="0.01" value="0.08" />
+    </div>
+
+    <div class="row">
+      <label for="accentToggle" style="margin:0;cursor:pointer;">Стриманий акцент на окремій лінії</label>
+      <input id="accentToggle" type="checkbox" />
+    </div>
+
+    <div class="actions">
+      <button id="btn-seed" type="button">Новий варіант [R]</button>
+      <button id="btn-pause" type="button">Пауза [Space]</button>
+    </div>
+
+    <div class="hint">Натисни <b>H</b>, щоб приховати панель для запису</div>
+  </aside>
+
+  <script>
+    // Фіксована роздільна здатність 9:16 для стабільного 60 fps запису
+    const WIDTH = 1080;
+    const HEIGHT = 1920;
+
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = WIDTH;
+    canvas.height = HEIGHT;
+
+    // Окремий полотно-буфер для текстури зерна
+    const grainCanvas = document.createElement('canvas');
+    grainCanvas.width = 270;
+    grainCanvas.height = 480;
+    const gCtx = grainCanvas.getContext('2d');
+
+    const state = {
+      speed: 0.18,
+      lines: 34,
+      amp: 95,
+      grain: 0.08,
+      accent: false,
+      paused: false,
+      seed: Math.floor(Math.random() * 100000),
+      time: 0
+    };
+
+    // Детермінований псевдовипадковий генератор за seed
+    function mulberry32(a) {
+      return function () {
+        let t = (a += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    let rng = mulberry32(state.seed);
+    let phases = [];
+
+    function initPhases() {
+      rng = mulberry32(state.seed);
+      phases = Array.from({ length: 6 }, () => rng() * Math.PI * 2);
+    }
+
+    function generateGrain() {
+      const img = gCtx.createImageData(grainCanvas.width, grainCanvas.height);
+      const data = img.data;
+      for (let i = 0; i < data.length; i += 4) {
+        const v = Math.random() * 255;
+        data[i] = v;
+        data[i + 1] = v;
+        data[i + 2] = v;
+        data[i + 3] = 255;
+      }
+      gCtx.putImageData(img, 0, 0);
+    }
+
+    // Багатошарова хвильова функція для органічних, нетипових вигинів
+    function fieldValue(xNorm, yNorm, t, lineIndex) {
+      const p0 = phases[0];
+      const p1 = phases[1];
+      const p2 = phases[2];
+      const p3 = phases[3];
+
+      const w1 = Math.sin(xNorm * 4.2 + t * 0.7 + p0 + lineIndex * 0.09);
+      const w2 = Math.cos(xNorm * 8.5 - t * 0.45 + p1 - yNorm * 3.1);
+      const w3 = Math.sin((xNorm + yNorm * 0.6) * 14.0 + t * 0.25 + p2);
+      const envelope = Math.sin(Math.PI * xNorm); // плавне притискання до країв кадру
+
+      return (w1 * 0.55 + w2 * 0.3 + w3 * 0.15) * envelope * (0.65 + 0.35 * Math.sin(t * 0.3 + p3));
+    }
+
+    function render() {
+      // Легкий шлейф замість жорсткого очищення створює глибину та плавність
+      ctx.fillStyle = 'rgba(7, 7, 8, 0.32)';
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+      const count = state.lines;
+      const stepY = HEIGHT / (count + 1);
+      const stepsX = 180;
+      const accentLine = Math.floor(count * 0.62);
+
+      for (let i = 1; i <= count; i++) {
+        const yNorm = i / (count + 1);
+        const baseY = i * stepY;
+
+        ctx.beginPath();
+        for (let s = 0; s <= stepsX; s++) {
+          const xNorm = s / stepsX;
+          const x = xNorm * WIDTH;
+          const offset = fieldValue(xNorm, yNorm, state.time, i) * state.amp;
+          const y = baseY + offset;
+
+          if (s === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+
+        const isAccent = state.accent && i === accentLine;
+        const rhythm = 0.5 + 0.5 * Math.sin(state.time * 0.8 + i * 0.35);
+
+        if (isAccent) {
+          ctx.strokeStyle = 'rgba(200, 178, 142, 0.85)';
+          ctx.lineWidth = 2.2;
+        } else {
+          const alpha = 0.16 + rhythm * 0.48;
+          ctx.strokeStyle = `rgba(242, 242, 240, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = 0.9 + rhythm * 1.1;
+        }
+
+        ctx.stroke();
+      }
+
+      // Поверхневе зерно
+      if (state.grain > 0) {
+        ctx.save();
+        ctx.globalAlpha = state.grain;
+        ctx.drawImage(grainCanvas, 0, 0, WIDTH, HEIGHT);
+        ctx.restore();
+      }
+    }
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (!state.paused) {
+        state.time += dt * state.speed * 2.2;
+      }
+
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    // Прив'язка елементів керування
+    const hud = document.getElementById('hud');
+    const bindSlider = (id, key, labelId, formatter = (v) => v) => {
+      const el = document.getElementById(id);
+      const out = document.getElementById(labelId);
+      el.addEventListener('input', () => {
+        const val = parseFloat(el.value);
+        state[key] = val;
+        out.textContent = formatter(val);
+        if (key === 'lines') {
+          ctx.fillStyle = '#070708';
+          ctx.fillRect(0, 0, WIDTH, HEIGHT);
         }
       });
-    }, { threshold: 0.15 });
+    };
 
-    fadeItems.forEach((el) => observer.observe(el));
-  } else {
-    fadeItems.forEach((el) => el.classList.add('is-visible'));
-  }
+    bindSlider('speed', 'speed', 'val-speed', (v) => v.toFixed(2));
+    bindSlider('lines', 'lines', 'val-lines', (v) => String(Math.round(v)));
+    bindSlider('amp', 'amp', 'val-amp', (v) => String(Math.round(v)));
+    bindSlider('grain', 'grain', 'val-grain', (v) => v.toFixed(2));
 
-  /* Mobile menu */
-  (function () {
-    const toggle = document.querySelector('.nav-toggle');
-    const nav = document.getElementById('site-nav');
-    if (!toggle || !nav) return;
-
-    function setMenu(open) {
-      nav.classList.toggle('is-open', open);
-      document.body.classList.toggle('menu-open', open);
-      document.documentElement.classList.toggle('menu-open', open);
-      toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? 'Закрити меню' : 'Відкрити меню');
-    }
-
-    toggle.addEventListener('click', () => {
-      setMenu(!nav.classList.contains('is-open'));
+    document.getElementById('accentToggle').addEventListener('change', (e) => {
+      state.accent = e.target.checked;
     });
 
-    /* Clicking a menu link or the empty background closes the menu */
-    nav.addEventListener('click', (e) => {
-      if (e.target === nav || e.target.closest('a')) setMenu(false);
-    });
+    const newSeed = () => {
+      state.seed = Math.floor(Math.random() * 100000);
+      initPhases();
+      ctx.fillStyle = '#070708';
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    };
 
-    /* Escape closes the menu and returns focus to the button */
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && nav.classList.contains('is-open')) {
-        setMenu(false);
-        toggle.focus();
-      }
-    });
+    const togglePause = () => {
+      state.paused = !state.paused;
+      document.getElementById('btn-pause').textContent = state.paused ? 'Старт [Space]' : 'Пауза [Space]';
+    };
 
-    /* Reset the state when the screen grows to desktop width */
-    const mq = window.matchMedia('(min-width: 901px)');
-    const onChange = (e) => { if (e.matches) setMenu(false); };
-    if (mq.addEventListener) mq.addEventListener('change', onChange);
-    else if (mq.addListener) mq.addListener(onChange);
-  })();
+    const toggleHud = () => {
+      hud.classList.toggle('hidden');
+    };
 
-  /* Photo lightbox: click a thumbnail to open it, arrows / swipe / Esc to navigate */
-  (function () {
-    const links = Array.from(document.querySelectorAll('.note-photos a'));
-    const box = document.getElementById('lightbox');
-    if (!links.length || !box) return;
+    document.getElementById('btn-seed').addEventListener('click', newSeed);
+    document.getElementById('btn-pause').addEventListener('click', togglePause);
 
-    const img = box.querySelector('.lb-img');
-    const caption = box.querySelector('.lb-caption');
-    const count = box.querySelector('.lb-count');
-    const btnClose = box.querySelector('.lb-close');
-    const btnPrev = box.querySelector('.lb-prev');
-    const btnNext = box.querySelector('.lb-next');
-    let index = 0;
-    let lastFocus = null;
-
-    /* A single photo needs no arrows or counter */
-    if (links.length < 2) {
-      btnPrev.hidden = true;
-      btnNext.hidden = true;
-      count.hidden = true;
-    }
-
-    function show(i) {
-      index = (i + links.length) % links.length;
-      const a = links[index];
-      const thumb = a.querySelector('img');
-      img.src = a.getAttribute('href');
-      img.alt = thumb ? thumb.alt : '';
-      caption.textContent = thumb ? thumb.alt : '';
-      count.textContent = (index + 1) + ' / ' + links.length;
-    }
-
-    function open(i) {
-      lastFocus = document.activeElement;
-      show(i);
-      box.hidden = false;
-      document.documentElement.classList.add('lightbox-open');
-      btnClose.focus();
-    }
-
-    function close() {
-      box.hidden = true;
-      document.documentElement.classList.remove('lightbox-open');
-      img.removeAttribute('src');
-      if (lastFocus) lastFocus.focus();
-    }
-
-    links.forEach((a, i) => {
-      a.addEventListener('click', (e) => {
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'KeyH') toggleHud();
+      if (e.code === 'KeyR') newSeed();
+      if (e.code === 'Space') {
         e.preventDefault();
-        open(i);
-      });
-    });
-
-    btnClose.addEventListener('click', close);
-    btnPrev.addEventListener('click', () => show(index - 1));
-    btnNext.addEventListener('click', () => show(index + 1));
-
-    /* Click on the dark background (not on the photo or buttons) closes */
-    box.addEventListener('click', (e) => {
-      if (e.target === box || e.target.classList.contains('lb-figure')) close();
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (box.hidden) return;
-      if (e.key === 'Escape') { close(); }
-      else if (e.key === 'ArrowLeft' && links.length > 1) { show(index - 1); }
-      else if (e.key === 'ArrowRight' && links.length > 1) { show(index + 1); }
-      else if (e.key === 'Tab') {
-        /* Keep keyboard focus inside the lightbox */
-        const items = [btnClose, btnPrev, btnNext].filter((b) => !b.hidden);
-        const first = items[0];
-        const last = items[items.length - 1];
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        togglePause();
       }
     });
 
-    /* Swipe left / right on touch screens */
-    let startX = 0;
-    box.addEventListener('touchstart', (e) => {
-      startX = e.changedTouches[0].clientX;
-    }, { passive: true });
-    box.addEventListener('touchend', (e) => {
-      if (links.length < 2) return;
-      const dx = e.changedTouches[0].clientX - startX;
-      if (Math.abs(dx) > 50) show(dx < 0 ? index + 1 : index - 1);
-    }, { passive: true });
-  })();
-</script>
+    initPhases();
+    generateGrain();
+    ctx.fillStyle = '#070708';
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    requestAnimationFrame(loop);
+  </script>
 </body>
 </html>
