@@ -1,402 +1,481 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FRANCO — 01 Monolith Contours</title>
-  <style>
-    :root {
-      --bg: #070708;
-      --fg: #f2f2f0;
-      --muted: rgba(242, 242, 240, 0.55);
-      --panel-bg: rgba(12, 12, 14, 0.78);
-      --border: rgba(242, 242, 240, 0.16);
-      --accent: #c8b28e; /* стриманий теплий акцент */
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      background: var(--bg);
-      color: var(--fg);
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", sans-serif;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      user-select: none;
-    }
-
-    /* Контейнер 9:16 вписується у висоту вікна, зберігаючи пропорції */
-    .stage {
-      position: relative;
-      height: 100vh;
-      aspect-ratio: 9 / 16;
-      max-width: 100vw;
-      background: var(--bg);
-      box-shadow: 0 0 80px rgba(0, 0, 0, 0.9);
-      overflow: hidden;
-    }
-
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-
-    /* Панель керування — ховається клавішею H для чистого запису */
-    .hud {
-      position: fixed;
-      top: 18px;
-      right: 18px;
-      width: 268px;
-      background: var(--panel-bg);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 14px;
-      font-size: 12px;
-      line-height: 1.4;
-      z-index: 20;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-
-    .hud.hidden {
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(-6px);
-    }
-
-    .hud-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      font-size: 11px;
-    }
-
-    .hud-header span {
-      color: var(--muted);
-      font-size: 10px;
-    }
-
-    .control {
-      margin-bottom: 10px;
-    }
-
-    .control label {
-      display: flex;
-      justify-content: space-between;
-      color: var(--muted);
-      margin-bottom: 4px;
-      font-size: 11px;
-    }
-
-    .control label strong {
-      color: var(--fg);
-      font-weight: 500;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--fg);
-      cursor: pointer;
-    }
-
-    .row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin: 10px 0 12px;
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .row input[type="checkbox"] {
-      accent-color: var(--accent);
-      width: 14px;
-      height: 14px;
-      cursor: pointer;
-    }
-
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    button {
-      background: transparent;
-      color: var(--fg);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 7px 8px;
-      font-size: 11px;
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    button:hover {
-      background: rgba(242, 242, 240, 0.08);
-      border-color: rgba(242, 242, 240, 0.35);
-    }
-
-    .hint {
-      margin-top: 10px;
-      font-size: 10px;
-      color: var(--muted);
-      text-align: center;
-    }
-  </style>
+<meta charset="utf-8">
+<title>FRANCO 04 — Window</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #stage { position: relative; width: min(100vw, calc(100vh * 9 / 16)); aspect-ratio: 9 / 16; background: #000; }
+  #stage canvas { width: 100%; height: 100%; display: block; }
+  #vig { position: absolute; inset: 0; pointer-events: none;
+         background: radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 42%, rgba(0,0,0,.68) 100%); }
+  #grain { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay; opacity: .22; }
+  body.hide-ui { cursor: none; }
+  #panel {
+    position: fixed; top: 12px; left: 12px; width: 256px;
+    background: rgba(0,0,0,.84); color: #ddd; border: 1px solid #333;
+    font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace;
+    padding: 12px; z-index: 10;
+  }
+  body.hide-ui #panel { display: none; }
+  #panel h1 { font-size: 12px; margin: 0 0 8px; letter-spacing: .2em; font-weight: 600; }
+  #panel label { display: block; margin: 8px 0 2px; color: #999; }
+  #panel input[type=range] { width: 100%; }
+  #panel .row { display: flex; gap: 6px; margin-top: 10px; }
+  #panel button { flex: 1; background: #111; color: #ddd; border: 1px solid #444; padding: 5px; cursor: pointer; font: inherit; }
+  #panel button:hover { background: #222; }
+  #panel small { display: block; margin-top: 10px; color: #777; }
+  #err { position: fixed; bottom: 12px; left: 12px; right: 12px; color: #f66; font: 12px ui-monospace, monospace; z-index: 20; }
+</style>
 </head>
 <body>
-  <div class="stage">
-    <canvas id="canvas"></canvas>
-  </div>
+<div id="stage">
+  <canvas id="c" width="1080" height="1920"></canvas>
+  <div id="vig"></div>
+  <div id="grain"></div>
+</div>
+<div id="panel"></div>
+<div id="err"></div>
 
-  <aside class="hud" id="hud">
-    <div class="hud-header">
-      <div>FRANCO · 01</div>
-      <span>9:16 · 1080×1920</span>
-    </div>
+<script>
+/* ============================================================
+   FRANCO 04 — WINDOW
+   У порожньому просторі висить вікно без стін.
+   За склом повільно змінюється погода; у фіналі з'являється
+   незручна деталь, а рама зникає в порожнечі.
 
-    <div class="control">
-      <label><span>Швидкість руху</span><strong id="val-speed">0.18</strong></label>
-      <input id="speed" type="range" min="0.02" max="1.0" step="0.01" value="0.18" />
-    </div>
+   КЕРУВАННЯ
+   H — сховати/показати панель і курсор (для запису)
+   R — почати спочатку (новий seed)
+   Пробіл — пауза
+   F — повний екран
 
-    <div class="control">
-      <label><span>Щільність ліній</span><strong id="val-lines">34</strong></label>
-      <input id="lines" type="range" min="12" max="70" step="1" value="34" />
-    </div>
+   Підтримує ?t=секунди в адресі сторінки.
+   ============================================================ */
 
-    <div class="control">
-      <label><span>Амплітуда деформації</span><strong id="val-amp">95</strong></label>
-      <input id="amp" type="range" min="10" max="220" step="1" value="95" />
-    </div>
+const W = 1080, H = 1920;
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
 
-    <div class="control">
-      <label><span>Зернистість</span><strong id="val-grain">0.08</strong></label>
-      <input id="grain" type="range" min="0" max="0.25" step="0.01" value="0.08" />
-    </div>
+// Геометрія вікна в порожнечі
+const WIN = {
+  x: 230,
+  y: 520,
+  w: 620,
+  h: 860,
+  frame: 26,
+  mullion: 10
+};
 
-    <div class="row">
-      <label for="accentToggle" style="margin:0;cursor:pointer;">Стриманий акцент на окремій лінії</label>
-      <input id="accentToggle" type="checkbox" />
-    </div>
+// ---------- Параметри ----------
+const P = {
+  duration: 50,    // тривалість циклу до фіналу, с
+  speed: 1.0,      // швидкість часу
+  wind: 1.0,       // сила вітру і нахил опадів
+  fog: 0.45,       // щільність туману за склом
+  anomaly: 1.0,    // виразність дивної деталі у фіналі
+  grain: 0.22,     // зерно
+  seed: 14
+};
 
-    <div class="actions">
-      <button id="btn-seed" type="button">Новий варіант [R]</button>
-      <button id="btn-pause" type="button">Пауза [Space]</button>
-    </div>
+const controls = [
+  ['duration', 'цикл, с',          15, 140, 1],
+  ['speed',    'швидкість часу',   0.2, 3, 0.05],
+  ['wind',     'вітер / нахил',    0.0, 2.5, 0.05],
+  ['fog',      'серпанок / туман', 0.0, 1.0, 0.02],
+  ['anomaly',  'дивна деталь',     0.0, 1.5, 0.05],
+  ['grain',    'зерно',            0.0, 0.5, 0.01]
+];
 
-    <div class="hint">Натисни <b>H</b>, щоб приховати панель для запису</div>
-  </aside>
+// ---------- Допоміжне ----------
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hash2(ix, iy) {
+  let h = Math.imul(ix, 374761393) ^ Math.imul(iy, 668265263);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+function vnoise(x, y) {
+  const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+  const a = hash2(ix, iy), b = hash2(ix + 1, iy), c = hash2(ix, iy + 1), d = hash2(ix + 1, iy + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+function fbm(x, y) {
+  return 0.56 * vnoise(x, y) + 0.28 * vnoise(x * 2.04 + 3.1, y * 2.04 - 1.7) + 0.16 * vnoise(x * 4.13 - 2.4, y * 4.13 + 5.2);
+}
+const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
+const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
-  <script>
-    // Фіксована роздільна здатність 9:16 для стабільного 60 fps запису
-    const WIDTH = 1080;
-    const HEIGHT = 1920;
+// ---------- Погодний стан за часом T ----------
+// 0..0.35: похмуре небо, повільні хмари, сухе повітря
+// 0.35..0.75: наростає туман і дрібний дощ / снігоподібний пил
+// 0.75..1.0: ущільнення, дивна деталь за склом, вихід у порожнечу
+function weatherAt(T) {
+  const u = clamp01(T / P.duration);
+  const storm = smooth(0.28, 0.72, u);
+  const late = smooth(0.70, 0.96, u);
+  const endFade = smooth(0.90, 1.0, u);
 
-    const canvas = document.getElementById('canvas');
-    const ctx = canvas.getContext('2d');
-    canvas.width = WIDTH;
-    canvas.height = HEIGHT;
+  // Повільне освітлення за вікном: сірий холодний день -> важка темрява -> блідий спалах/туман
+  const baseLight = 0.34 - 0.16 * storm + 0.08 * Math.sin(u * Math.PI * 2.0) * (1 - late) + 0.11 * late;
+  const rainAmt = smooth(0.32, 0.65, u) * (1 - 0.35 * late);
+  const fogAmt = clamp01(P.fog * 0.55 + storm * 0.35 + late * 0.25);
 
-    // Окремий полотно-буфер для текстури зерна
-    const grainCanvas = document.createElement('canvas');
-    grainCanvas.width = 270;
-    grainCanvas.height = 480;
-    const gCtx = grainCanvas.getContext('2d');
+  return { u, storm, late, endFade, baseLight, rainAmt, fogAmt };
+}
 
-    const state = {
-      speed: 0.18,
-      lines: 34,
-      amp: 95,
-      grain: 0.08,
-      accent: false,
-      paused: false,
-      seed: Math.floor(Math.random() * 100000),
-      time: 0
-    };
+// ---------- Фактура скла та подряпин (будується під seed) ----------
+let glassScratches = [];
+let rainDrops = [];
+let specks = [];
 
-    // Детермінований псевдовипадковий генератор за seed
-    function mulberry32(a) {
-      return function () {
-        let t = (a += 0x6d2b79f5);
-        t = Math.imul(t ^ (t >>> 15), t | 1);
-        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-    }
+function buildSceneData(seed) {
+  const r = mulberry32(seed * 97 + 13);
 
-    let rng = mulberry32(state.seed);
-    let phases = [];
-
-    function initPhases() {
-      rng = mulberry32(state.seed);
-      phases = Array.from({ length: 6 }, () => rng() * Math.PI * 2);
-    }
-
-    function generateGrain() {
-      const img = gCtx.createImageData(grainCanvas.width, grainCanvas.height);
-      const data = img.data;
-      for (let i = 0; i < data.length; i += 4) {
-        const v = Math.random() * 255;
-        data[i] = v;
-        data[i + 1] = v;
-        data[i + 2] = v;
-        data[i + 3] = 255;
-      }
-      gCtx.putImageData(img, 0, 0);
-    }
-
-    // Багатошарова хвильова функція для органічних, нетипових вигинів
-    function fieldValue(xNorm, yNorm, t, lineIndex) {
-      const p0 = phases[0];
-      const p1 = phases[1];
-      const p2 = phases[2];
-      const p3 = phases[3];
-
-      const w1 = Math.sin(xNorm * 4.2 + t * 0.7 + p0 + lineIndex * 0.09);
-      const w2 = Math.cos(xNorm * 8.5 - t * 0.45 + p1 - yNorm * 3.1);
-      const w3 = Math.sin((xNorm + yNorm * 0.6) * 14.0 + t * 0.25 + p2);
-      const envelope = Math.sin(Math.PI * xNorm); // плавне притискання до країв кадру
-
-      return (w1 * 0.55 + w2 * 0.3 + w3 * 0.15) * envelope * (0.65 + 0.35 * Math.sin(t * 0.3 + p3));
-    }
-
-    function render() {
-      // Легкий шлейф замість жорсткого очищення створює глибину та плавність
-      ctx.fillStyle = 'rgba(7, 7, 8, 0.32)';
-      ctx.fillRect(0, 0, WIDTH, HEIGHT);
-
-      const count = state.lines;
-      const stepY = HEIGHT / (count + 1);
-      const stepsX = 180;
-      const accentLine = Math.floor(count * 0.62);
-
-      for (let i = 1; i <= count; i++) {
-        const yNorm = i / (count + 1);
-        const baseY = i * stepY;
-
-        ctx.beginPath();
-        for (let s = 0; s <= stepsX; s++) {
-          const xNorm = s / stepsX;
-          const x = xNorm * WIDTH;
-          const offset = fieldValue(xNorm, yNorm, state.time, i) * state.amp;
-          const y = baseY + offset;
-
-          if (s === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-
-        const isAccent = state.accent && i === accentLine;
-        const rhythm = 0.5 + 0.5 * Math.sin(state.time * 0.8 + i * 0.35);
-
-        if (isAccent) {
-          ctx.strokeStyle = 'rgba(200, 178, 142, 0.85)';
-          ctx.lineWidth = 2.2;
-        } else {
-          const alpha = 0.16 + rhythm * 0.48;
-          ctx.strokeStyle = `rgba(242, 242, 240, ${alpha.toFixed(3)})`;
-          ctx.lineWidth = 0.9 + rhythm * 1.1;
-        }
-
-        ctx.stroke();
-      }
-
-      // Поверхневе зерно
-      if (state.grain > 0) {
-        ctx.save();
-        ctx.globalAlpha = state.grain;
-        ctx.drawImage(grainCanvas, 0, 0, WIDTH, HEIGHT);
-        ctx.restore();
-      }
-    }
-
-    let lastTime = performance.now();
-    function loop(now) {
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
-      lastTime = now;
-
-      if (!state.paused) {
-        state.time += dt * state.speed * 2.2;
-      }
-
-      render();
-      requestAnimationFrame(loop);
-    }
-
-    // Прив'язка елементів керування
-    const hud = document.getElementById('hud');
-    const bindSlider = (id, key, labelId, formatter = (v) => v) => {
-      const el = document.getElementById(id);
-      const out = document.getElementById(labelId);
-      el.addEventListener('input', () => {
-        const val = parseFloat(el.value);
-        state[key] = val;
-        out.textContent = formatter(val);
-        if (key === 'lines') {
-          ctx.fillStyle = '#070708';
-          ctx.fillRect(0, 0, WIDTH, HEIGHT);
-        }
-      });
-    };
-
-    bindSlider('speed', 'speed', 'val-speed', (v) => v.toFixed(2));
-    bindSlider('lines', 'lines', 'val-lines', (v) => String(Math.round(v)));
-    bindSlider('amp', 'amp', 'val-amp', (v) => String(Math.round(v)));
-    bindSlider('grain', 'grain', 'val-grain', (v) => v.toFixed(2));
-
-    document.getElementById('accentToggle').addEventListener('change', (e) => {
-      state.accent = e.target.checked;
+  // Тонкі подряпини і мікродефекти на склі
+  glassScratches = [];
+  for (let i = 0; i < 26; i++) {
+    const x = WIN.x + WIN.frame + r() * (WIN.w - WIN.frame * 2);
+    const y = WIN.y + WIN.frame + r() * (WIN.h - WIN.frame * 2);
+    const len = 14 + r() * 68;
+    const ang = (r() - 0.5) * 2.4;
+    glassScratches.push({
+      x, y,
+      dx: Math.cos(ang) * len,
+      dy: Math.sin(ang) * len,
+      a: 0.03 + r() * 0.07
     });
+  }
 
-    const newSeed = () => {
-      state.seed = Math.floor(Math.random() * 100000);
-      initPhases();
-      ctx.fillStyle = '#070708';
-      ctx.fillRect(0, 0, WIDTH, HEIGHT);
-    };
-
-    const togglePause = () => {
-      state.paused = !state.paused;
-      document.getElementById('btn-pause').textContent = state.paused ? 'Старт [Space]' : 'Пауза [Space]';
-    };
-
-    const toggleHud = () => {
-      hud.classList.toggle('hidden');
-    };
-
-    document.getElementById('btn-seed').addEventListener('click', newSeed);
-    document.getElementById('btn-pause').addEventListener('click', togglePause);
-
-    window.addEventListener('keydown', (e) => {
-      if (e.code === 'KeyH') toggleHud();
-      if (e.code === 'KeyR') newSeed();
-      if (e.code === 'Space') {
-        e.preventDefault();
-        togglePause();
-      }
+  // Опади за вікном
+  rainDrops = [];
+  for (let i = 0; i < 160; i++) {
+    rainDrops.push({
+      x: r() * (WIN.w + 400) - 200,
+      y: r() * WIN.h,
+      len: 10 + r() * 24,
+      spd: 240 + r() * 340,
+      thick: 0.6 + r() * 1.1,
+      a: 0.08 + r() * 0.22
     });
+  }
 
-    initPhases();
-    generateGrain();
-    ctx.fillStyle = '#070708';
-    ctx.fillRect(0, 0, WIDTH, HEIGHT);
-    requestAnimationFrame(loop);
-  </script>
+  // Ледь помітні частинки в порожнечі навколо вікна
+  specks = [];
+  for (let i = 0; i < 55; i++) {
+    specks.push({
+      x: r() * W,
+      y: r() * H,
+      s: 1 + r() * 1.6,
+      vx: (r() - 0.3) * 8,
+      vy: -2 - r() * 7,
+      a: 0.05 + r() * 0.14
+    });
+  }
+}
+
+// ---------- Малювання погоди всередині отвору вікна ----------
+function drawWeatherInside(T, w) {
+  const ix = WIN.x + WIN.frame;
+  const iy = WIN.y + WIN.frame;
+  const iw = WIN.w - WIN.frame * 2;
+  const ih = WIN.h - WIN.frame * 2;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(ix, iy, iw, ih);
+  ctx.clip();
+
+  // Базовий тон за вікном
+  const bgVal = Math.round(clamp01(w.baseLight) * 255);
+  ctx.fillStyle = `rgb(${bgVal},${bgVal},${bgVal})`;
+  ctx.fillRect(ix, iy, iw, ih);
+
+  // Повільні шари хмар / диму на низькій роздільній сітці для плавності й фактури
+  const cols = 78, rows = 110;
+  const cw = iw / cols, ch = ih / rows;
+  const driftX = T * (12 + 18 * P.wind);
+  const driftY = T * 3.5;
+
+  for (let gy = 0; gy < rows; gy++) {
+    for (let gx = 0; gx < cols; gx++) {
+      const nx = (gx * cw + driftX) * 0.0042;
+      const ny = (gy * ch + driftY) * 0.0048;
+      const n = fbm(nx, ny);
+      const n2 = fbm(nx * 2.3 - T * 0.02, ny * 2.3 + 4.0);
+      const cloud = smooth(0.36 - w.storm * 0.1, 0.82, n * 0.72 + n2 * 0.28);
+
+      const shade = Math.round(clamp01(w.baseLight + (cloud - 0.45) * (0.38 + w.storm * 0.22)) * 255);
+      ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
+      ctx.fillRect(ix + gx * cw, iy + gy * ch, cw + 0.6, ch + 0.6);
+    }
+  }
+
+  // Горизонтальний / діагональний туманний пояс за вікном
+  if (w.fogAmt > 0.01) {
+    const fogGrad = ctx.createLinearGradient(ix, iy, ix, iy + ih);
+    const fa = (w.fogAmt * 0.42).toFixed(3);
+    fogGrad.addColorStop(0, `rgba(210,210,210,${(fa * 0.4).toFixed(3)})`);
+    fogGrad.addColorStop(0.55, `rgba(225,225,225,${fa})`);
+    fogGrad.addColorStop(1, `rgba(90,90,90,${(fa * 0.65).toFixed(3)})`);
+    ctx.fillStyle = fogGrad;
+    ctx.fillRect(ix, iy, iw, ih);
+  }
+
+  // Дощ / опади з нахилом від вітру
+  if (w.rainAmt > 0.01) {
+    const tiltX = -38 * P.wind * (0.6 + 0.4 * Math.sin(T * 0.45));
+    ctx.strokeStyle = '#e8e8e8';
+    for (const d of rainDrops) {
+      const yPos = iy + (((d.y + T * d.spd) % (ih + 60) + (ih + 60)) % (ih + 60)) - 30;
+      const xBase = ix + (((d.x + T * d.spd * 0.14 * P.wind) % (iw + 180) + (iw + 180)) % (iw + 180)) - 90;
+      ctx.globalAlpha = clamp01(d.a * w.rainAmt * 1.4);
+      ctx.lineWidth = d.thick;
+      ctx.beginPath();
+      ctx.moveTo(xBase, yPos);
+      ctx.lineTo(xBase + tiltX * 0.35, yPos + d.len);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Неочікувана деталь у пізній фазі: темний силует за склом, що ніби дивиться на раму,
+  // а потім розчиняється без звуку й руху
+  const anomVis = smooth(0.72, 0.88, w.u) * (1 - smooth(0.92, 0.99, w.u)) * P.anomaly;
+  if (anomVis > 0.01) {
+    ctx.save();
+    ctx.globalAlpha = clamp01(anomVis * 0.58);
+    ctx.fillStyle = '#070707';
+    const cx = ix + iw * 0.52 + Math.sin(T * 1.7) * 4;
+    const cy = iy + ih * 0.64;
+    // голова і плечі в серпанку
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - 58, 22, 29, 0.06, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 28, 68, 86, 0, Math.PI, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Легкі відблиски і подряпини на склі
+  const sheen = ctx.createLinearGradient(ix, iy, ix + iw, iy + ih);
+  sheen.addColorStop(0, 'rgba(255,255,255,0.08)');
+  sheen.addColorStop(0.35, 'rgba(255,255,255,0.01)');
+  sheen.addColorStop(0.7, 'rgba(255,255,255,0.05)');
+  sheen.addColorStop(1, 'rgba(255,255,255,0.0)');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(ix, iy, iw, ih);
+
+  ctx.strokeStyle = '#ffffff';
+  for (const sc of glassScratches) {
+    ctx.globalAlpha = sc.a;
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(sc.x, sc.y);
+    ctx.lineTo(sc.x + sc.dx, sc.y + sc.dy);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  // Внутрішня тінь від рами на погоду
+  const innerShadow = ctx.createLinearGradient(ix, iy, ix + 34, iy);
+  innerShadow.addColorStop(0, 'rgba(0,0,0,0.45)');
+  innerShadow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = innerShadow;
+  ctx.fillRect(ix, iy, 34, ih);
+
+  const topShadow = ctx.createLinearGradient(ix, iy, ix, iy + 34);
+  topShadow.addColorStop(0, 'rgba(0,0,0,0.45)');
+  topShadow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = topShadow;
+  ctx.fillRect(ix, iy, iw, 34);
+
+  ctx.restore();
+}
+
+// ---------- Малювання рами та імпоста в порожнечі ----------
+function drawWindowFrame(w) {
+  const { x, y, w: ww, h: wh, frame: f, mullion: m } = w;
+  const dissolve = w.endFade;
+  const alpha = clamp01(1 - dissolve * 0.92);
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+
+  // Ледь помітна нереальна тінь-ореол навколо висячої рами
+  const aura = ctx.createRadialGradient(x + ww * 0.5, y + wh * 0.5, ww * 0.25, x + ww * 0.5, y + wh * 0.5, ww * 0.95);
+  aura.addColorStop(0, 'rgba(255,255,255,0.03)');
+  aura.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = aura;
+  ctx.fillRect(x - 160, y - 160, ww + 320, wh + 320);
+
+  // Зовнішня темна рама
+  ctx.fillStyle = '#0d0d0d';
+  // верх
+  ctx.fillRect(x, y, ww, f);
+  // низ (трохи масивніший підвіконня-край)
+  ctx.fillRect(x - 8, y + wh - f - 6, ww + 16, f + 12);
+  // ліво
+  ctx.fillRect(x, y, f, wh);
+  // право
+  ctx.fillRect(x + ww - f, y, f, wh);
+
+  // Тонкий край світла на скосі рами
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(x + 0.5, y + 0.5, ww - 1, wh - 1);
+
+  // Хрестовина / імпост усередині
+  const midX = x + ww * 0.5 - m * 0.5;
+  const midY = y + wh * 0.54 - m * 0.5;
+  ctx.fillStyle = '#0b0b0b';
+  ctx.fillRect(midX, y + f, m, wh - f * 2);
+  ctx.fillRect(x + f, midY, ww - f * 2, m);
+
+  ctx.restore();
+}
+
+// ---------- Частинки в порожнечі ----------
+function drawVoidSpecks(dt) {
+  for (const s of specks) {
+    s.x += s.vx * dt;
+    s.y += s.vy * dt;
+    if (s.x < 0) s.x = W;
+    if (s.x > W) s.x = 0;
+    if (s.y < 0) s.y = H;
+    if (s.y > H) s.y = 0;
+    ctx.fillStyle = `rgba(255,255,255,${s.a})`;
+    ctx.fillRect(s.x, s.y, s.s, s.s);
+  }
+}
+
+// ---------- Панель керування ----------
+const panel = document.getElementById('panel');
+panel.innerHTML = '<h1>FRANCO / 04 WINDOW</h1>';
+const grainEl = document.getElementById('grain');
+
+controls.forEach(([key, label, min, max, stp]) => {
+  const l = document.createElement('label');
+  const val = document.createElement('span');
+  val.textContent = P[key];
+  l.textContent = label + ': ';
+  l.appendChild(val);
+
+  const r = document.createElement('input');
+  r.type = 'range';
+  r.min = min;
+  r.max = max;
+  r.step = stp;
+  r.value = P[key];
+  r.oninput = () => {
+    P[key] = parseFloat(r.value);
+    val.textContent = r.value;
+    if (key === 'grain') grainEl.style.opacity = P.grain;
+  };
+  panel.appendChild(l);
+  panel.appendChild(r);
+});
+
+panel.insertAdjacentHTML('beforeend',
+  '<div class="row"><button id="bNew">R · спочатку</button><button id="bPause">Пауза</button></div>' +
+  '<small>H — сховати панель і курсор<br>F — повний екран<br>Пробіл — пауза</small>');
+
+// ---------- Текстура зерна ----------
+(function () {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d');
+  const img = g.createImageData(256, 256);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = Math.random() * 255;
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+    img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  grainEl.style.backgroundImage = 'url(' + c.toDataURL() + ')';
+  grainEl.style.backgroundSize = '256px 256px';
+  grainEl.style.opacity = P.grain;
+})();
+
+// ---------- Головний цикл ----------
+let T = parseFloat(new URLSearchParams(location.search).get('t')) || 0;
+let paused = false;
+let last = performance.now();
+
+function restart() {
+  T = 0;
+  P.seed = Math.floor(Math.random() * 1e6);
+  buildSceneData(P.seed);
+}
+
+document.getElementById('bNew').onclick = restart;
+document.getElementById('bPause').onclick = () => { paused = !paused; };
+
+addEventListener('keydown', e => {
+  if (e.key === 'h' || e.key === 'H') document.body.classList.toggle('hide-ui');
+  else if (e.key === 'r' || e.key === 'R') restart();
+  else if (e.key === ' ') { paused = !paused; e.preventDefault(); }
+  else if (e.key === 'f' || e.key === 'F') {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+});
+
+function frame(now) {
+  const dtReal = Math.min((now - last) / 1000, 0.1);
+  last = now;
+  const dt = paused ? 0 : dtReal * P.speed;
+  T += dt;
+
+  // Зациклення після повного завершення циклу + коротка пауза в темряві
+  const cycleTotal = P.duration + 3;
+  if (T > cycleTotal) {
+    T = 0;
+  }
+
+  const w = weatherAt(T);
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = '#050505';
+  ctx.fillRect(0, 0, W, H);
+
+  drawVoidSpecks(dt);
+  drawWeatherInside(T, w);
+  drawWindowFrame(WIN, w);
+
+  // Плавний вхід і вихід у чорний на межі циклу
+  let fade = 0;
+  if (T < 1.8) fade = Math.max(fade, 1 - T / 1.8);
+  if (T > P.duration) fade = Math.max(fade, (T - P.duration) / 3);
+  if (fade > 0) {
+    ctx.fillStyle = `rgba(0,0,0,${clamp01(fade)})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  grainEl.style.backgroundPosition = Math.floor(Math.random() * 256) + 'px ' + Math.floor(Math.random() * 256) + 'px';
+  requestAnimationFrame(frame);
+}
+
+try {
+  buildSceneData(P.seed);
+  requestAnimationFrame(t => { last = t; frame(t); });
+} catch (e) {
+  document.getElementById('err').textContent = 'Помилка: ' + e.message;
+  console.error(e);
+}
+window.addEventListener('error', e => { document.getElementById('err').textContent = 'Помилка: ' + e.message; });
+</script>
 </body>
 </html>
