@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<title>FRANCO 06 — Peep Window</title>
+<title>FRANCO 07 — Moon & Chair</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
@@ -10,8 +10,8 @@
   #stage { position: relative; width: min(100vw, calc(100vh * 9 / 16)); aspect-ratio: 9 / 16; background: #000; }
   #stage canvas { width: 100%; height: 100%; display: block; }
   #vig { position: absolute; inset: 0; pointer-events: none;
-         background: radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 44%, rgba(0,0,0,.62) 100%); }
-  #grain { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay; opacity: .20; }
+         background: radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 40%, rgba(0,0,0,.72) 100%); }
+  #grain { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay; opacity: .22; }
   body.hide-ui { cursor: none; }
   #panel {
     position: fixed; top: 12px; left: 12px; width: 256px;
@@ -41,10 +41,10 @@
 
 <script>
 /* ============================================================
-   FRANCO 06 — PEEP WINDOW
-   На білій стіні з'являється маленька чорна цятка.
-   Вона повільно росте. Наприкінці стає зрозуміло, що це
-   не пляма, а вікно. За ним хтось дивиться на цю саму кімнату.
+   FRANCO 07 — MOON & CHAIR
+   Маленька людина тягне за нитку. З-за краю кадру повільно
+   випливає місяць. Вона прив'язує його до стільця.
+   Потім сама повільно піднімається вгору.
 
    КЕРУВАННЯ
    H — сховати/показати панель і курсор (для запису)
@@ -59,24 +59,31 @@ const W = 1080, H = 1920;
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
 
+const GROUND_Y = 1440;
+const CHAIR = {
+  x: 690,
+  y: GROUND_Y
+};
+
 // ---------- Параметри ----------
 const P = {
-  growStart: 5,     // з якої секунди цятка починає рости
-  growDur: 34,      // скільки секунд росте віконний отвір
-  holdEnd: 12,      // скільки секунд затримується фінальний погляд
+  pullDur: 24,      // скільки секунд людина тягне і випливає місяць
+  tieDur: 7,        // скільки секунд прив'язує місяць до стільця
+  ascendDur: 16,    // скільки секунд повільно піднімається вгору
+  holdEnd: 6,       // пауза у фіналі
   speed: 1.0,       // швидкість часу
-  drift: 1.0,       // ледь помітний рух погляду та камери
-  grain: 0.20,      // зерно
-  seed: 6
+  moonR: 135,       // радіус місяця
+  grain: 0.22,      // зерно
+  seed: 7
 };
 
 const controls = [
-  ['growStart', 'початок росту, с',   1, 25, 1],
-  ['growDur',   'ріст вікна, с',      8, 80, 1],
-  ['holdEnd',   'фінал / погляд, с',  3, 30, 1],
-  ['speed',     'швидкість часу',     0.2, 3, 0.05],
-  ['drift',     'рух погляду',        0.0, 2.5, 0.05],
-  ['grain',     'зерно',              0.0, 0.5, 0.01]
+  ['pullDur',   'тягне місяць, с',   8, 60, 1],
+  ['tieDur',    'прив’язує, с',      2, 20, 1],
+  ['ascendDur', 'піднімається, с',   5, 45, 1],
+  ['speed',     'швидкість часу',    0.2, 3, 0.05],
+  ['moonR',     'розмір місяця',     70, 220, 5],
+  ['grain',     'зерно',             0.0, 0.5, 0.01]
 ];
 
 // ---------- Допоміжне ----------
@@ -101,23 +108,18 @@ function vnoise(x, y) {
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
 }
 function fbm(x, y) {
-  return 0.56 * vnoise(x, y) + 0.28 * vnoise(x * 2.04 + 2.1, y * 2.04 - 1.3) + 0.16 * vnoise(x * 4.1 - 3.4, y * 4.1 + 4.7);
+  return 0.56 * vnoise(x, y) + 0.28 * vnoise(x * 2.04 + 1.7, y * 2.04 - 2.1) + 0.16 * vnoise(x * 4.1 - 3.2, y * 4.1 + 4.4);
 }
 const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
 const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const lerp = (a, b, t) => a + (b - a) * t;
 
-// ---------- Біла стіна з ледь помітною штукатуркою та ледь вловимим кутом кімнати ----------
-let wallLayer = null;
-let targetPos = { x: W * 0.52, y: H * 0.44 };
+// ---------- Статичний шар: порожній простір і темна площина під ногами ----------
+let bgLayer = null;
+let moonTex = null;
 
-function buildWallLayer(seed) {
-  const r = mulberry32(seed * 73 + 11);
-  targetPos = {
-    x: W * (0.46 + r() * 0.12),
-    y: H * (0.40 + r() * 0.10)
-  };
-
+function buildBgLayer(seed) {
+  const r = mulberry32(seed * 41 + 9);
   const c = document.createElement('canvas');
   c.width = W;
   c.height = H;
@@ -127,16 +129,17 @@ function buildWallLayer(seed) {
 
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
-      // Біла/світло-сіра стіна з м'яким спадом яскравості до країв
-      const nx = (x - W * 0.5) / (W * 0.65);
-      const ny = (y - H * 0.48) / (H * 0.65);
-      const falloff = clamp01(1 - (nx * nx + ny * ny) * 0.28);
-
-      const plaster = (fbm(x * 0.007, y * 0.007) - 0.5) * 0.065;
-      const micro = (hash2(x, y) - 0.5) * 0.025;
-      const base = 0.88 * falloff + plaster + micro;
-
-      const k = Math.max(0, Math.min(1, base)) * 255;
+      let v;
+      if (y < GROUND_Y) {
+        const t = y / GROUND_Y;
+        const n = (fbm(x * 0.004, y * 0.004) - 0.5) * 0.035;
+        v = 0.03 + 0.05 * Math.pow(t, 1.4) + n;
+      } else {
+        const gy = (y - GROUND_Y) / (H - GROUND_Y);
+        const n = (fbm(x * 0.012, y * 0.03) - 0.5) * 0.07 + (hash2(x, y) - 0.5) * 0.025;
+        v = 0.14 * (1 - gy * 0.75) + n;
+      }
+      const k = Math.max(0, Math.min(1, v)) * 255;
       const idx = (y * W + x) * 4;
       d[idx] = d[idx + 1] = d[idx + 2] = k;
       d[idx + 3] = 255;
@@ -144,157 +147,282 @@ function buildWallLayer(seed) {
   }
   g.putImageData(img, 0, 0);
 
-  // Ледь помітна лінія плінтуса/стику внизу, щоб читалася саме стіна
-  g.save();
-  g.strokeStyle = 'rgba(0,0,0,0.08)';
-  g.lineWidth = 2;
+  // Ледь помітна лінія горизонту/опори
+  g.strokeStyle = 'rgba(255,255,255,0.09)';
+  g.lineWidth = 1.2;
   g.beginPath();
-  g.moveTo(0, H * 0.84);
-  g.lineTo(W, H * 0.84);
+  g.moveTo(0, GROUND_Y);
+  g.lineTo(W, GROUND_Y);
   g.stroke();
-  g.restore();
+
+  // Дрібні рідкі точки-порошинки
+  for (let i = 0; i < 40; i++) {
+    g.fillStyle = `rgba(255,255,255,${(0.03 + r() * 0.08).toFixed(3)})`;
+    g.fillRect(r() * W, r() * GROUND_Y, 1.5, 1.5);
+  }
 
   return c;
 }
 
-// ---------- Отвір вікна: від цятки до прямокутної рами з глибиною й очима ----------
-function drawWindowHole(T, gProg, revealWindow) {
-  const cx = targetPos.x + Math.sin(T * 0.35) * 6 * P.drift;
-  const cy = targetPos.y + Math.cos(T * 0.28) * 5 * P.drift;
+// ---------- Фактура місяця ----------
+function buildMoonTexture(seed, radius) {
+  const size = Math.ceil(radius * 2 + 12);
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const g = c.getContext('2d');
+  const cx = size * 0.5, cy = size * 0.5;
+  const img = g.createImageData(size, size);
+  const d = img.data;
 
-  // На початку (gProg ~ 0) — маленька нерівна темна цятка (~11 px)
-  // Поступово розширюється у витягнутий віконний отвір (наприклад, 420 x 560 px)
-  const startR = 5.5;
-  const targetW = 420;
-  const targetH = 560;
+  // Світло м'яке зліва зверху
+  const lx = -0.62, ly = -0.52, lz = 0.58;
 
-  const curW = lerp(startR * 2, targetW, gProg);
-  const curH = lerp(startR * 2, targetH, gProg);
-  const cornerR = lerp(startR, 6, smooth(0.15, 0.75, gProg));
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = (x - cx) / radius;
+      const dy = (y - cy) / radius;
+      const dist2 = dx * dx + dy * dy;
+      const idx = (y * size + x) * 4;
 
-  const x0 = cx - curW * 0.5;
-  const y0 = cy - curH * 0.5;
-
-  // 1. Глибина відкосу / тінь на білій стіні навколо отвору
-  ctx.save();
-  const bevelAlpha = lerp(0.15, 0.42, smooth(0.1, 0.7, gProg));
-  ctx.fillStyle = `rgba(0,0,0,${bevelAlpha.toFixed(3)})`;
-  ctx.beginPath();
-  ctx.roundRect(x0 - 6, y0 - 4, curW + 14, curH + 14, cornerR + 3);
-  ctx.fill();
-
-  // 2. Темний простір за вікном
-  ctx.fillStyle = '#060607';
-  ctx.beginPath();
-  ctx.roundRect(x0, y0, curW, curH, cornerR);
-  ctx.fill();
-
-  // Кліпуємо всередину віконного отвору
-  ctx.beginPath();
-  ctx.roundRect(x0, y0, curW, curH, cornerR);
-  ctx.clip();
-
-  // Ледь помітна глибина всередині темного простору (видимість стає очевидною ближче до кінця)
-  const depthGrad = ctx.createRadialGradient(cx, cy, curW * 0.05, cx, cy, Math.max(curW, curH) * 0.75);
-  depthGrad.addColorStop(0, 'rgba(255,255,255,0.03)');
-  depthGrad.addColorStop(1, 'rgba(0,0,0,0.85)');
-  ctx.fillStyle = depthGrad;
-  ctx.fillRect(x0, y0, curW, curH);
-
-  // 3. Очі за вікном — з'являються, коли цятка вже розкрилась у вікно
-  const eyeVis = smooth(0.58, 0.92, gProg);
-  if (eyeVis > 0.01) {
-    const lookX = Math.sin(T * 0.55) * 14 * P.drift + Math.cos(T * 0.23) * 6 * P.drift;
-    const lookY = Math.cos(T * 0.42) * 8 * P.drift;
-
-    const eyeY = cy - curH * 0.04 + lookY * 0.45;
-    const eyeGap = 54;
-    const leftEyeX = cx - eyeGap * 0.5 + lookX * 0.5;
-    const rightEyeX = cx + eyeGap * 0.5 + lookX * 0.5;
-
-    // Рідкісне повільне моргання у фіналі
-    const blinkCycle = (T % 6.5);
-    const blink = (blinkCycle > 5.9 && blinkCycle < 6.12)
-      ? Math.sin(((blinkCycle - 5.9) / 0.22) * Math.PI)
-      : 0;
-    const openness = Math.max(0.06, 1 - blink);
-
-    ctx.save();
-    ctx.globalAlpha = clamp01(eyeVis * 0.92);
-
-    // Ледь вловимий силует обличчя в темряві
-    ctx.fillStyle = 'rgba(255,255,255,0.025)';
-    ctx.beginPath();
-    ctx.ellipse(cx + lookX * 0.25, eyeY + 45, 115, 155, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Малюємо два ока
-    const drawEye = (ex, ey) => {
-      const ew = 22;
-      const eh = 11 * openness;
-
-      // Білок ока (приглушений, не сліпучо-білий)
-      ctx.fillStyle = '#cfd0ce';
-      ctx.beginPath();
-      ctx.ellipse(ex, ey, ew, Math.max(1.2, eh), 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Зіниця та райдужка, що дивляться на глядача/кімнату
-      const px = ex + clamp01(0.5 + lookX / 45) * 6 - 3;
-      const py = ey + clamp01(0.5 + lookY / 35) * 3 - 1.5;
-      ctx.fillStyle = '#050505';
-      ctx.beginPath();
-      ctx.arc(px, py, Math.min(7.5, eh * 0.72 + 2), 0, Math.PI * 2);
-      ctx.fill();
-
-      // Тонкий відблиск на зіниці
-      if (openness > 0.25) {
-        ctx.fillStyle = 'rgba(255,255,255,0.75)';
-        ctx.beginPath();
-        ctx.arc(px - 2.2, py - 2.2, 1.7, 0, Math.PI * 2);
-        ctx.fill();
+      if (dist2 > 1) {
+        d[idx + 3] = 0;
+        continue;
       }
-    };
 
-    drawEye(leftEyeX, eyeY);
-    drawEye(rightEyeX, eyeY);
+      const nz = Math.sqrt(Math.max(0, 1 - dist2));
+      const dif = clamp01(dx * lx + dy * ly + nz * lz);
+      const craters = fbm((dx + 2.5) * 2.6 + seed * 0.13, (dy + 2.5) * 2.6 - seed * 0.07);
+      const fine = (hash2(x + seed, y) - 0.5) * 0.08;
 
-    ctx.restore();
+      const shade = clamp01(0.28 + 0.62 * Math.pow(dif, 0.75) - (0.62 - craters) * 0.34 + fine);
+      const edgeSoft = clamp01((1 - Math.sqrt(dist2)) / 0.03);
+
+      const v = shade * 238;
+      d[idx] = d[idx + 1] = d[idx + 2] = v;
+      d[idx + 3] = Math.round(edgeSoft * 255);
+    }
+  }
+  g.putImageData(img, 0, 0);
+  return c;
+}
+
+// ---------- Стілець ----------
+function drawChair(g, x, y, tieProg) {
+  g.save();
+  g.strokeStyle = '#151515';
+  g.fillStyle = '#151515';
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+
+  // Задні ніжки та спинка
+  g.lineWidth = 8;
+  g.beginPath();
+  g.moveTo(x + 36, y - 155);
+  g.lineTo(x + 44, y);
+  g.moveTo(x + 6, y - 150);
+  g.lineTo(x + 10, y - 10);
+  g.stroke();
+
+  // Спинка
+  g.lineWidth = 6.5;
+  g.beginPath();
+  g.moveTo(x + 8, y - 142);
+  g.lineTo(x + 38, y - 145);
+  g.moveTo(x + 9, y - 114);
+  g.lineTo(x + 40, y - 117);
+  g.stroke();
+
+  // Сидіння
+  g.fillStyle = '#1b1b1b';
+  g.beginPath();
+  g.moveTo(x - 48, y - 76);
+  g.lineTo(x + 40, y - 80);
+  g.lineTo(x + 54, y - 66);
+  g.lineTo(x - 34, y - 62);
+  g.closePath();
+  g.fill();
+
+  g.strokeStyle = 'rgba(255,255,255,0.14)';
+  g.lineWidth = 1;
+  g.stroke();
+
+  // Передні ніжки
+  g.strokeStyle = '#161616';
+  g.lineWidth = 8;
+  g.beginPath();
+  g.moveTo(x - 36, y - 68);
+  g.lineTo(x - 42, y + 6);
+  g.moveTo(x - 20, y - 64);
+  g.lineTo(x - 22, y + 10);
+  g.stroke();
+
+  // Обмотка ниткою навколо спинки та сидіння, коли місяць прив'язано
+  if (tieProg > 0.05) {
+    g.save();
+    g.strokeStyle = `rgba(235,235,235,${(0.55 * tieProg).toFixed(3)})`;
+    g.lineWidth = 1.4;
+    const wraps = Math.floor(tieProg * 5);
+    for (let i = 0; i < wraps; i++) {
+      const yy = y - 140 + i * 16;
+      g.beginPath();
+      g.moveTo(x - 8, yy);
+      g.quadraticCurveTo(x + 22, yy + 7, x + 44, yy - 3);
+      g.stroke();
+    }
+    g.restore();
   }
 
-  // 4. Рама та перекладина вікна — проявляються, щоб остаточно стало ясно: це вікно
-  if (revealWindow > 0.01) {
-    ctx.save();
-    ctx.globalAlpha = clamp01(revealWindow);
+  g.restore();
+}
 
-    const fThick = Math.max(4, curW * 0.045);
-    ctx.strokeStyle = '#141414';
-    ctx.lineWidth = fThick;
-    ctx.strokeRect(x0 + fThick * 0.5, y0 + fThick * 0.5, curW - fThick, curH - fThick);
+// ---------- Маленька людина: тягне за нитку, прив'язує, піднімається вгору ----------
+function computePerson(T) {
+  const t1 = P.pullDur;
+  const t2 = t1 + P.tieDur;
+  const t3 = t2 + P.ascendDur;
 
-    // Вертикальний та горизонтальний імпости
-    ctx.lineWidth = Math.max(2, fThick * 0.42);
-    ctx.beginPath();
-    ctx.moveTo(cx, y0);
-    ctx.lineTo(cx, y0 + curH);
-    ctx.moveTo(x0, cy + curH * 0.08);
-    ctx.lineTo(x0 + curW, cy + curH * 0.08);
-    ctx.stroke();
+  const pullP = smooth(0, t1, T);
+  const tieP = smooth(t1, t2, T);
+  const ascP = smooth(t2, t3, T);
 
-    // Тонкий край світла на внутрішньому скосі рами
-    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(x0 + fThick, y0 + fThick, curW - fThick * 2, curH - fThick * 2);
+  // Тягне ритмічними зусиллями
+  const pullCycle = (T % 2.4) / 2.4;
+  const pullWave = Math.sin(pullCycle * Math.PI * 2);
+  const activePull = pullP * (1 - tieP);
 
-    ctx.restore();
+  // Позиція на землі під час тягнення, потім підхід до стільця, потім підйом вгору
+  const groundX = lerp(310, 565, smooth(0.15, 0.95, pullP)) + pullWave * 14 * activePull;
+  const liftY = ascP * 1120; // повільний підйом вгору за межі верхнього краю або в порожнечу
+  const floatWave = ascP > 0.01 ? Math.sin(T * 1.4) * 8 * ascP : 0;
+
+  const px = groundX + floatWave;
+  const py = GROUND_Y - 86 - liftY + Math.abs(pullWave) * 7 * activePull;
+
+  // Нахил корпусу: під час тягнення — назад, під час прив'язування — вперед до стільця, під час підйому — легкий дрейф
+  const lean = -0.36 * activePull + 0.24 * tieP * (1 - ascP) + Math.sin(T * 0.9) * 0.08 * ascP;
+  const shX = px + Math.sin(lean) * 56;
+  const shY = py - Math.cos(lean) * 56;
+  const headX = shX + Math.sin(lean + 0.1) * 18;
+  const headY = shY - Math.cos(lean + 0.1) * 18;
+
+  // Руки
+  const reachX = lerp(px - 56, CHAIR.x + 18, tieP) + pullWave * 16 * activePull;
+  const reachY = lerp(py - 44, CHAIR.y - 115, tieP) - Math.max(0, pullWave) * 10 * activePull;
+
+  // Ноги: на землі до підйому, потім звисають під час підйому
+  const legHang = ascP * 0.75 + pullWave * 0.15 * activePull;
+  const footBackX = px - 18 + Math.sin(legHang) * 18;
+  const footBackY = Math.min(GROUND_Y, py + 76 + ascP * 14);
+  const footFrontX = px + 18 + Math.sin(legHang + 0.3) * 22;
+  const footFrontY = Math.min(GROUND_Y, py + 76 + ascP * 18);
+
+  return {
+    px, py, shX, shY, headX, headY,
+    reachX, reachY,
+    footBackX, footBackY, footFrontX, footFrontY,
+    pullP, tieP, ascP, liftY
+  };
+}
+
+function drawPerson(g, p) {
+  g.save();
+  g.strokeStyle = '#0c0c0d';
+  g.fillStyle = '#0c0c0d';
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+
+  // Ноги
+  g.lineWidth = 10;
+  g.beginPath();
+  g.moveTo(p.px - 4, p.py);
+  g.lineTo(p.footBackX, p.footBackY);
+  g.moveTo(p.px + 4, p.py);
+  g.lineTo(p.footFrontX, p.footFrontY);
+  g.stroke();
+
+  // Тулуб
+  g.lineWidth = 17;
+  g.beginPath();
+  g.moveTo(p.px, p.py);
+  g.lineTo(p.shX, p.shY);
+  g.stroke();
+
+  // Руки
+  g.lineWidth = 8;
+  g.beginPath();
+  g.moveTo(p.shX, p.shY + 4);
+  g.lineTo(p.reachX, p.reachY);
+  g.stroke();
+
+  // Голова
+  g.beginPath();
+  g.arc(p.headX, p.headY, 10.5, 0, Math.PI * 2);
+  g.fill();
+
+  g.restore();
+}
+
+// ---------- Місяць і нитка ----------
+function drawMoonAndThread(g, T, p) {
+  const r = P.moonR;
+  // Спочатку місяць схований зліва за кадром, випливає під час pullP, закріплюється біля стільця
+  const startX = -r - 80;
+  const anchoredX = CHAIR.x + 12;
+  const anchoredY = CHAIR.y - 165 - r * 0.42;
+
+  const mx = lerp(startX, anchoredX, p.pullP) + (p.tieP > 0.5 ? Math.sin(T * 0.7) * 2.5 : 0);
+  const my = lerp(520, anchoredY, smooth(0.2, 1.0, p.pullP)) + (p.tieP > 0.5 ? Math.cos(T * 0.6) * 2.0 : 0);
+
+  // Нитка: від руки людини до місяця, а після прив'язування — від місяця до стільця
+  g.save();
+  g.strokeStyle = 'rgba(232,232,232,0.58)';
+  g.lineWidth = 1.25;
+
+  const tieAnchorX = CHAIR.x + 24;
+  const tieAnchorY = CHAIR.y - 110;
+
+  if (p.tieP < 0.99) {
+    // Нитка між людиною і місяцем
+    const sag = (1 - p.pullP * 0.7) * 24 * Math.sin(T * 2.1);
+    const midX = (p.reachX + mx) * 0.5;
+    const midY = (p.reachY + my) * 0.5 + sag;
+    g.beginPath();
+    g.moveTo(p.reachX, p.reachY);
+    g.quadraticCurveTo(midX, midY, mx, my);
+    g.stroke();
   }
 
-  ctx.restore();
+  if (p.tieP > 0.02) {
+    // Нитка, що зв'язує місяць зі стільцем
+    g.globalAlpha = clamp01(p.tieP);
+    g.beginPath();
+    g.moveTo(mx, my + r * 0.65);
+    g.quadraticCurveTo((mx + tieAnchorX) * 0.5 - 12, (my + tieAnchorY) * 0.5, tieAnchorX, tieAnchorY);
+    g.stroke();
+  }
+  g.restore();
+
+  // М'яке світіння навколо місяця
+  if (mx > -r * 1.5) {
+    g.save();
+    const halo = g.createRadialGradient(mx, my, r * 0.3, mx, my, r * 2.2);
+    halo.addColorStop(0, 'rgba(240,240,240,0.16)');
+    halo.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = halo;
+    g.beginPath();
+    g.arc(mx, my, r * 2.2, 0, Math.PI * 2);
+    g.fill();
+
+    // Текстура місяця
+    g.drawImage(moonTex, mx - moonTex.width * 0.5, my - moonTex.height * 0.5);
+    g.restore();
+  }
 }
 
 // ---------- Панель керування ----------
 const panel = document.getElementById('panel');
-panel.innerHTML = '<h1>FRANCO / 06 WINDOW</h1>';
+panel.innerHTML = '<h1>FRANCO / 07 MOON</h1>';
 const grainEl = document.getElementById('grain');
 
 controls.forEach(([key, label, min, max, stp]) => {
@@ -314,6 +442,7 @@ controls.forEach(([key, label, min, max, stp]) => {
     P[key] = parseFloat(r.value);
     val.textContent = r.value;
     if (key === 'grain') grainEl.style.opacity = P.grain;
+    if (key === 'moonR') moonTex = buildMoonTexture(P.seed, P.moonR);
   };
   panel.appendChild(l);
   panel.appendChild(r);
@@ -348,7 +477,8 @@ let last = performance.now();
 function restart() {
   T = 0;
   P.seed = Math.floor(Math.random() * 1e6);
-  wallLayer = buildWallLayer(P.seed);
+  bgLayer = buildBgLayer(P.seed);
+  moonTex = buildMoonTexture(P.seed, P.moonR);
 }
 
 document.getElementById('bNew').onclick = restart;
@@ -370,21 +500,32 @@ function frame(now) {
   const dt = paused ? 0 : dtReal * P.speed;
   T += dt;
 
-  const totalEnd = P.growStart + P.growDur + P.holdEnd;
+  const totalEnd = P.pullDur + P.tieDur + P.ascendDur + P.holdEnd;
   if (T > totalEnd + 3) {
     T = 0;
   }
 
-  // Плавне зростання з цятки у вікно
-  const rawProg = smooth(P.growStart, P.growStart + P.growDur, T);
-  const gProg = rawProg * rawProg * (3 - 2 * rawProg);
-  const revealWindow = smooth(0.35, 0.78, gProg);
+  const p = computePerson(T);
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
-  ctx.drawImage(wallLayer, 0, 0);
+  ctx.drawImage(bgLayer, 0, 0);
 
-  drawWindowHole(T, gProg, revealWindow);
+  drawMoonAndThread(ctx, T, p);
+  drawChair(ctx, CHAIR.x, CHAIR.y, p.tieP);
+
+  // Тінь людини на землі, поки вона ще не піднялась високо
+  if (p.liftY < 140) {
+    ctx.save();
+    ctx.globalAlpha = clamp01((1 - p.liftY / 140) * 0.32);
+    ctx.fillStyle = '#000';
+    ctx.beginPath();
+    ctx.ellipse(p.px, GROUND_Y + 3, 28, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  drawPerson(ctx, p);
 
   // Плавний вхід і вихід у чорний
   let fade = 0;
@@ -400,7 +541,8 @@ function frame(now) {
 }
 
 try {
-  wallLayer = buildWallLayer(P.seed);
+  bgLayer = buildBgLayer(P.seed);
+  moonTex = buildMoonTexture(P.seed, P.moonR);
   requestAnimationFrame(t => { last = t; frame(t); });
 } catch (e) {
   document.getElementById('err').textContent = 'Помилка: ' + e.message;
