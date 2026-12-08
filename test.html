@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<title>FRANCO 04 — Window</title>
+<title>FRANCO 05 — Chair Shadow</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
@@ -10,7 +10,7 @@
   #stage { position: relative; width: min(100vw, calc(100vh * 9 / 16)); aspect-ratio: 9 / 16; background: #000; }
   #stage canvas { width: 100%; height: 100%; display: block; }
   #vig { position: absolute; inset: 0; pointer-events: none;
-         background: radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 42%, rgba(0,0,0,.68) 100%); }
+         background: radial-gradient(ellipse at 50% 54%, rgba(0,0,0,0) 38%, rgba(0,0,0,.72) 100%); }
   #grain { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay; opacity: .22; }
   body.hide-ui { cursor: none; }
   #panel {
@@ -41,10 +41,10 @@
 
 <script>
 /* ============================================================
-   FRANCO 04 — WINDOW
-   У порожньому просторі висить вікно без стін.
-   За склом повільно змінюється погода; у фіналі з'являється
-   незручна деталь, а рама зникає в порожнечі.
+   FRANCO 05 — CHAIR SHADOW
+   Порожня кімната. Посередині стоїть стілець.
+   Його тінь поступово набуває форми людини.
+   Наприкінці стілець зникає, а тінь залишається сидіти.
 
    КЕРУВАННЯ
    H — сховати/показати панель і курсор (для запису)
@@ -59,34 +59,37 @@ const W = 1080, H = 1920;
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
 
-// Геометрія вікна в порожнечі
-const WIN = {
-  x: 230,
-  y: 520,
-  w: 620,
-  h: 860,
-  frame: 26,
-  mullion: 10
+// Геометрія порожньої кімнати та стільця
+const ROOM = {
+  floorY: 1320,
+  backTopY: 430,
+  backLeftX: 190,
+  backRightX: 890,
+  chairX: 500,
+  chairBaseY: 1350
 };
 
 // ---------- Параметри ----------
 const P = {
-  duration: 50,    // тривалість циклу до фіналу, с
-  speed: 1.0,      // швидкість часу
-  wind: 1.0,       // сила вітру і нахил опадів
-  fog: 0.45,       // щільність туману за склом
-  anomaly: 1.0,    // виразність дивної деталі у фіналі
-  grain: 0.22,     // зерно
-  seed: 14
+  morphStart: 8,    // з якої секунди тінь починає змінюватись
+  morphDur: 28,     // скільки секунд перетворюється на силует людини
+  vanishStart: 38,  // коли стілець починає зникати
+  vanishDur: 7,     // скільки секунд зникає стілець
+  afterglow: 10,    // скільки секунд тінь просто сидить у порожнечі
+  speed: 1.0,       // швидкість часу
+  lightAngle: 0.52, // нахил світла/тіні
+  grain: 0.22,      // зерно
+  seed: 5
 };
 
 const controls = [
-  ['duration', 'цикл, с',          15, 140, 1],
-  ['speed',    'швидкість часу',   0.2, 3, 0.05],
-  ['wind',     'вітер / нахил',    0.0, 2.5, 0.05],
-  ['fog',      'серпанок / туман', 0.0, 1.0, 0.02],
-  ['anomaly',  'дивна деталь',     0.0, 1.5, 0.05],
-  ['grain',    'зерно',            0.0, 0.5, 0.01]
+  ['morphStart',  'початок змін, с',    2, 40, 1],
+  ['morphDur',    'перетворення, с',    6, 60, 1],
+  ['vanishStart', 'зникнення стільця, с', 10, 90, 1],
+  ['vanishDur',   'тривалість зникнення', 2, 20, 1],
+  ['speed',       'швидкість часу',     0.2, 3, 0.05],
+  ['lightAngle',  'кут тіні',           0.15, 0.95, 0.02],
+  ['grain',       'зерно',              0.0, 0.5, 0.01]
 ];
 
 // ---------- Допоміжне ----------
@@ -111,258 +114,254 @@ function vnoise(x, y) {
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
 }
 function fbm(x, y) {
-  return 0.56 * vnoise(x, y) + 0.28 * vnoise(x * 2.04 + 3.1, y * 2.04 - 1.7) + 0.16 * vnoise(x * 4.13 - 2.4, y * 4.13 + 5.2);
+  return 0.55 * vnoise(x, y) + 0.30 * vnoise(x * 2.05 + 1.9, y * 2.05 - 2.3) + 0.15 * vnoise(x * 4.1 - 3.7, y * 4.1 + 1.4);
 }
 const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
 const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const lerp = (a, b, t) => a + (b - a) * t;
 
-// ---------- Погодний стан за часом T ----------
-// 0..0.35: похмуре небо, повільні хмари, сухе повітря
-// 0.35..0.75: наростає туман і дрібний дощ / снігоподібний пил
-// 0.75..1.0: ущільнення, дивна деталь за склом, вихід у порожнечу
-function weatherAt(T) {
-  const u = clamp01(T / P.duration);
-  const storm = smooth(0.28, 0.72, u);
-  const late = smooth(0.70, 0.96, u);
-  const endFade = smooth(0.90, 1.0, u);
+// ---------- Статичний шар: порожня кімната ----------
+function buildRoomLayer(seed) {
+  const r = mulberry32(seed * 31 + 7);
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const g = c.getContext('2d');
+  const img = g.createImageData(W, H);
+  const d = img.data;
 
-  // Повільне освітлення за вікном: сірий холодний день -> важка темрява -> блідий спалах/туман
-  const baseLight = 0.34 - 0.16 * storm + 0.08 * Math.sin(u * Math.PI * 2.0) * (1 - late) + 0.11 * late;
-  const rainAmt = smooth(0.32, 0.65, u) * (1 - 0.35 * late);
-  const fogAmt = clamp01(P.fog * 0.55 + storm * 0.35 + late * 0.25);
+  // Задня стіна і підлога з легким розсіяним світлом зліва зверху
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      let val = 0.06;
 
-  return { u, storm, late, endFade, baseLight, rainAmt, fogAmt };
+      if (y < ROOM.floorY) {
+        // Стіна: ледь помітний градієнт від світлішого плямистого сірого до темної порожнечі
+        const nx = (x - W * 0.42) / W;
+        const ny = (y - ROOM.backTopY) / (ROOM.floorY - ROOM.backTopY);
+        const lightSpot = Math.exp(-(nx * nx * 2.4 + ny * ny * 1.8));
+        const tex = (fbm(x * 0.008, y * 0.008) - 0.5) * 0.08 + (hash2(x, y) - 0.5) * 0.03;
+        val = 0.07 + 0.23 * lightSpot + tex;
+      } else {
+        // Підлога: перспектива й ледь виражені лінії дощок/плит
+        const fy = (y - ROOM.floorY) / (H - ROOM.floorY);
+        const perspX = (x - W * 0.5) / (1 + fy * 0.85);
+        const plank = Math.abs(Math.sin(perspX * 0.035 + r() * 0.0001)) < 0.025 ? -0.03 : 0;
+        const tex = (fbm(x * 0.01, y * 0.025) - 0.5) * 0.09 + (hash2(x, y) - 0.5) * 0.035;
+        val = 0.16 + 0.14 * (1 - fy) + tex + plank;
+      }
+
+      // Плавне занурення країв кадру в темряву
+      const dx = (x - W * 0.5) / (W * 0.56);
+      const dy = (y - H * 0.52) / (H * 0.56);
+      const vigMask = clamp01(1 - (dx * dx + dy * dy) * 0.45);
+      val *= vigMask;
+
+      const k = Math.max(0, Math.min(1, val)) * 255;
+      const idx = (y * W + x) * 4;
+      d[idx] = d[idx + 1] = d[idx + 2] = k;
+      d[idx + 3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+
+  // Тонкі архітектурні лінії кута стіни та плінтуса
+  g.save();
+  g.strokeStyle = 'rgba(255,255,255,0.08)';
+  g.lineWidth = 1.5;
+  g.beginPath();
+  g.moveTo(0, ROOM.floorY);
+  g.lineTo(W, ROOM.floorY);
+  g.stroke();
+
+  g.strokeStyle = 'rgba(255,255,255,0.05)';
+  g.lineWidth = 1;
+  g.beginPath();
+  g.moveTo(ROOM.backLeftX, 0);
+  g.lineTo(ROOM.backLeftX, ROOM.floorY);
+  g.moveTo(ROOM.backRightX, 0);
+  g.lineTo(ROOM.backRightX, ROOM.floorY);
+  g.stroke();
+  g.restore();
+
+  return c;
 }
 
-// ---------- Фактура скла та подряпин (будується під seed) ----------
-let glassScratches = [];
-let rainDrops = [];
-let specks = [];
+// ---------- Стілець ----------
+function drawChair(g, alpha) {
+  if (alpha <= 0.005) return;
+  const x = ROOM.chairX;
+  const y = ROOM.chairBaseY;
 
-function buildSceneData(seed) {
-  const r = mulberry32(seed * 97 + 13);
+  g.save();
+  g.globalAlpha = clamp01(alpha);
+  g.strokeStyle = '#121212';
+  g.fillStyle = '#121212';
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
 
-  // Тонкі подряпини і мікродефекти на склі
-  glassScratches = [];
-  for (let i = 0; i < 26; i++) {
-    const x = WIN.x + WIN.frame + r() * (WIN.w - WIN.frame * 2);
-    const y = WIN.y + WIN.frame + r() * (WIN.h - WIN.frame * 2);
-    const len = 14 + r() * 68;
-    const ang = (r() - 0.5) * 2.4;
-    glassScratches.push({
-      x, y,
-      dx: Math.cos(ang) * len,
-      dy: Math.sin(ang) * len,
-      a: 0.03 + r() * 0.07
-    });
+  // Задні ніжки та спинка
+  g.lineWidth = 9;
+  g.beginPath();
+  g.moveTo(x + 42, y - 165);
+  g.lineTo(x + 52, y);
+  g.moveTo(x + 8, y - 160);
+  g.lineTo(x + 14, y - 12);
+  g.stroke();
+
+  // Перекладини спинки
+  g.lineWidth = 7;
+  g.beginPath();
+  g.moveTo(x + 10, y - 152);
+  g.lineTo(x + 44, y - 155);
+  g.moveTo(x + 11, y - 122);
+  g.lineTo(x + 46, y - 125);
+  g.stroke();
+
+  // Сидіння
+  g.fillStyle = '#181818';
+  g.beginPath();
+  g.moveTo(x - 54, y - 82);
+  g.lineTo(x + 46, y - 86);
+  g.lineTo(x + 62, y - 72);
+  g.lineTo(x - 38, y - 68);
+  g.closePath();
+  g.fill();
+
+  g.strokeStyle = 'rgba(255,255,255,0.12)';
+  g.lineWidth = 1.2;
+  g.stroke();
+
+  // Передні ніжки
+  g.strokeStyle = '#141414';
+  g.lineWidth = 9;
+  g.beginPath();
+  g.moveTo(x - 42, y - 74);
+  g.lineTo(x - 48, y + 6);
+  g.moveTo(x - 24, y - 69);
+  g.lineTo(x - 26, y + 12);
+  g.stroke();
+
+  // Царга / нижня перекладина
+  g.lineWidth = 5;
+  g.beginPath();
+  g.moveTo(x - 45, y - 28);
+  g.lineTo(x + 49, y - 32);
+  g.stroke();
+
+  g.restore();
+}
+
+// ---------- Тінь, що перетворюється на постать людини, яка сидить ----------
+function drawMorphingShadow(g, T, mProg, chairAlpha) {
+  const baseX = ROOM.chairX + 12;
+  const baseY = ROOM.chairBaseY + 6;
+  const ang = P.lightAngle;
+  const dirX = Math.cos(ang);
+  const dirY = Math.sin(ang) * 0.42;
+
+  // Проекція точки (lx, ly) відносно основи стільця у координати тіні на підлозі/стіні
+  const proj = (lx, ly) => {
+    const sx = baseX + lx * 0.45 + (-ly) * dirX * 1.15;
+    const sy = baseY + (-ly) * dirY * 0.9 + lx * 0.14;
+    return [sx, sy];
+  };
+
+  // Координати «стільцевої» тіні (опорні точки)
+  const cSeat = proj(-6, 78);
+  const cBackTop = proj(46, 165);
+  const cFrontLeg = proj(-45, 0);
+  const cBackLeg = proj(48, 0);
+
+  // Координати «людської» тіні, що сидить (таз, спина, голова, стегна, коліна, стопи)
+  const hHip = proj(6, 82);
+  const hTorso = proj(14 + Math.sin(T * 1.1) * 2.5, 134);
+  const hHead = proj(22 + Math.sin(T * 1.1 + 0.6) * 3.5, 166 + Math.cos(T * 1.4) * 1.5);
+  const hKnee = proj(-42, 76);
+  const hFoot = proj(-52, 6);
+
+  const pHip = [lerp(cSeat[0], hHip[0], mProg), lerp(cSeat[1], hHip[1], mProg)];
+  const pShoulder = [lerp(cBackTop[0], hTorso[0], mProg), lerp(cBackTop[1], hTorso[1], mProg)];
+  const pHead = [lerp(cBackTop[0], hHead[0], mProg), lerp(cBackTop[1], hHead[1], mProg)];
+  const pKnee = [lerp(cFrontLeg[0], hKnee[0], mProg), lerp(cFrontLeg[1], hKnee[1], mProg)];
+  const pFoot = [lerp(cFrontLeg[0], hFoot[0], mProg), lerp(cFrontLeg[1], hFoot[1], mProg)];
+  const pBack = [lerp(cBackLeg[0], hHip[0] + 18, mProg), lerp(cBackLeg[1], hHip[1] + 10, mProg)];
+
+  g.save();
+
+  // Тінь стає трохи щільнішою й глибшою, коли набуває людських обрисів
+  const shadowAlpha = lerp(0.46, 0.74, mProg) * (0.65 + 0.35 * chairAlpha + 0.35 * (1 - chairAlpha));
+  g.fillStyle = `rgba(4, 4, 5, ${clamp01(shadowAlpha).toFixed(3)})`;
+  g.strokeStyle = `rgba(4, 4, 5, ${clamp01(shadowAlpha).toFixed(3)})`;
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+
+  // Плавна органічна оболонка силуету (від геометрії стільця до постаті)
+  g.beginPath();
+  g.moveTo(pFoot[0] - 10, pFoot[1]);
+  g.lineTo(pKnee[0] - 14, pKnee[1] - lerp(6, 18, mProg));
+  g.lineTo(pHip[0] - 18, pHip[1] - lerp(8, 22, mProg));
+  g.quadraticCurveTo(
+    lerp(pHip[0], pShoulder[0], 0.5) - lerp(8, 24, mProg),
+    lerp(pHip[1], pShoulder[1], 0.5),
+    pShoulder[0] - lerp(6, 20, mProg),
+    pShoulder[1]
+  );
+
+  // Верхня частина / голова поступово округлюється з кута спинки
+  const headR = lerp(5, 22, smooth(0.25, 0.9, mProg));
+  g.lineTo(pHead[0] - headR * 0.6, pHead[1] + headR * 0.4);
+  g.arc(pHead[0], pHead[1], headR, Math.PI * 0.85, Math.PI * 2.15, false);
+
+  g.lineTo(pBack[0] + lerp(10, 26, mProg), pBack[1] - 6);
+  g.lineTo(pFoot[0] + lerp(12, 18, mProg), pFoot[1] + 4);
+  g.closePath();
+  g.fill();
+
+  // Легкий тремтячий край / мікро-дихання тіні, коли вона вже «сидить» сама
+  if (mProg > 0.4) {
+    const breath = Math.sin(T * 1.35) * 2.2 * mProg;
+    g.globalAlpha = clamp01((mProg - 0.4) * 0.35);
+    g.beginPath();
+    g.arc(pHead[0] + breath, pHead[1], headR * 1.06, 0, Math.PI * 2);
+    g.fill();
   }
 
-  // Опади за вікном
-  rainDrops = [];
-  for (let i = 0; i < 160; i++) {
-    rainDrops.push({
-      x: r() * (WIN.w + 400) - 200,
-      y: r() * WIN.h,
-      len: 10 + r() * 24,
-      spd: 240 + r() * 340,
-      thick: 0.6 + r() * 1.1,
-      a: 0.08 + r() * 0.22
-    });
-  }
+  g.restore();
+}
 
-  // Ледь помітні частинки в порожнечі навколо вікна
-  specks = [];
-  for (let i = 0; i < 55; i++) {
-    specks.push({
+// ---------- Ледь помітні пилинки в повітрі кімнати ----------
+let dust = [];
+function initDust(seed) {
+  const r = mulberry32(seed * 53 + 19);
+  dust = [];
+  for (let i = 0; i < 48; i++) {
+    dust.push({
       x: r() * W,
       y: r() * H,
-      s: 1 + r() * 1.6,
-      vx: (r() - 0.3) * 8,
-      vy: -2 - r() * 7,
-      a: 0.05 + r() * 0.14
+      s: 1 + r() * 1.5,
+      vx: (r() - 0.5) * 4,
+      vy: -1.5 - r() * 4,
+      a: 0.04 + r() * 0.11
     });
   }
 }
-
-// ---------- Малювання погоди всередині отвору вікна ----------
-function drawWeatherInside(T, w) {
-  const ix = WIN.x + WIN.frame;
-  const iy = WIN.y + WIN.frame;
-  const iw = WIN.w - WIN.frame * 2;
-  const ih = WIN.h - WIN.frame * 2;
-
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(ix, iy, iw, ih);
-  ctx.clip();
-
-  // Базовий тон за вікном
-  const bgVal = Math.round(clamp01(w.baseLight) * 255);
-  ctx.fillStyle = `rgb(${bgVal},${bgVal},${bgVal})`;
-  ctx.fillRect(ix, iy, iw, ih);
-
-  // Повільні шари хмар / диму на низькій роздільній сітці для плавності й фактури
-  const cols = 78, rows = 110;
-  const cw = iw / cols, ch = ih / rows;
-  const driftX = T * (12 + 18 * P.wind);
-  const driftY = T * 3.5;
-
-  for (let gy = 0; gy < rows; gy++) {
-    for (let gx = 0; gx < cols; gx++) {
-      const nx = (gx * cw + driftX) * 0.0042;
-      const ny = (gy * ch + driftY) * 0.0048;
-      const n = fbm(nx, ny);
-      const n2 = fbm(nx * 2.3 - T * 0.02, ny * 2.3 + 4.0);
-      const cloud = smooth(0.36 - w.storm * 0.1, 0.82, n * 0.72 + n2 * 0.28);
-
-      const shade = Math.round(clamp01(w.baseLight + (cloud - 0.45) * (0.38 + w.storm * 0.22)) * 255);
-      ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
-      ctx.fillRect(ix + gx * cw, iy + gy * ch, cw + 0.6, ch + 0.6);
-    }
-  }
-
-  // Горизонтальний / діагональний туманний пояс за вікном
-  if (w.fogAmt > 0.01) {
-    const fogGrad = ctx.createLinearGradient(ix, iy, ix, iy + ih);
-    const fa = (w.fogAmt * 0.42).toFixed(3);
-    fogGrad.addColorStop(0, `rgba(210,210,210,${(fa * 0.4).toFixed(3)})`);
-    fogGrad.addColorStop(0.55, `rgba(225,225,225,${fa})`);
-    fogGrad.addColorStop(1, `rgba(90,90,90,${(fa * 0.65).toFixed(3)})`);
-    ctx.fillStyle = fogGrad;
-    ctx.fillRect(ix, iy, iw, ih);
-  }
-
-  // Дощ / опади з нахилом від вітру
-  if (w.rainAmt > 0.01) {
-    const tiltX = -38 * P.wind * (0.6 + 0.4 * Math.sin(T * 0.45));
-    ctx.strokeStyle = '#e8e8e8';
-    for (const d of rainDrops) {
-      const yPos = iy + (((d.y + T * d.spd) % (ih + 60) + (ih + 60)) % (ih + 60)) - 30;
-      const xBase = ix + (((d.x + T * d.spd * 0.14 * P.wind) % (iw + 180) + (iw + 180)) % (iw + 180)) - 90;
-      ctx.globalAlpha = clamp01(d.a * w.rainAmt * 1.4);
-      ctx.lineWidth = d.thick;
-      ctx.beginPath();
-      ctx.moveTo(xBase, yPos);
-      ctx.lineTo(xBase + tiltX * 0.35, yPos + d.len);
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  // Неочікувана деталь у пізній фазі: темний силует за склом, що ніби дивиться на раму,
-  // а потім розчиняється без звуку й руху
-  const anomVis = smooth(0.72, 0.88, w.u) * (1 - smooth(0.92, 0.99, w.u)) * P.anomaly;
-  if (anomVis > 0.01) {
-    ctx.save();
-    ctx.globalAlpha = clamp01(anomVis * 0.58);
-    ctx.fillStyle = '#070707';
-    const cx = ix + iw * 0.52 + Math.sin(T * 1.7) * 4;
-    const cy = iy + ih * 0.64;
-    // голова і плечі в серпанку
-    ctx.beginPath();
-    ctx.ellipse(cx, cy - 58, 22, 29, 0.06, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.ellipse(cx, cy + 28, 68, 86, 0, Math.PI, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  // Легкі відблиски і подряпини на склі
-  const sheen = ctx.createLinearGradient(ix, iy, ix + iw, iy + ih);
-  sheen.addColorStop(0, 'rgba(255,255,255,0.08)');
-  sheen.addColorStop(0.35, 'rgba(255,255,255,0.01)');
-  sheen.addColorStop(0.7, 'rgba(255,255,255,0.05)');
-  sheen.addColorStop(1, 'rgba(255,255,255,0.0)');
-  ctx.fillStyle = sheen;
-  ctx.fillRect(ix, iy, iw, ih);
-
-  ctx.strokeStyle = '#ffffff';
-  for (const sc of glassScratches) {
-    ctx.globalAlpha = sc.a;
-    ctx.lineWidth = 0.8;
-    ctx.beginPath();
-    ctx.moveTo(sc.x, sc.y);
-    ctx.lineTo(sc.x + sc.dx, sc.y + sc.dy);
-    ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
-
-  // Внутрішня тінь від рами на погоду
-  const innerShadow = ctx.createLinearGradient(ix, iy, ix + 34, iy);
-  innerShadow.addColorStop(0, 'rgba(0,0,0,0.45)');
-  innerShadow.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = innerShadow;
-  ctx.fillRect(ix, iy, 34, ih);
-
-  const topShadow = ctx.createLinearGradient(ix, iy, ix, iy + 34);
-  topShadow.addColorStop(0, 'rgba(0,0,0,0.45)');
-  topShadow.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = topShadow;
-  ctx.fillRect(ix, iy, iw, 34);
-
-  ctx.restore();
-}
-
-// ---------- Малювання рами та імпоста в порожнечі ----------
-function drawWindowFrame(w) {
-  const { x, y, w: ww, h: wh, frame: f, mullion: m } = w;
-  const dissolve = w.endFade;
-  const alpha = clamp01(1 - dissolve * 0.92);
-
-  ctx.save();
-  ctx.globalAlpha = alpha;
-
-  // Ледь помітна нереальна тінь-ореол навколо висячої рами
-  const aura = ctx.createRadialGradient(x + ww * 0.5, y + wh * 0.5, ww * 0.25, x + ww * 0.5, y + wh * 0.5, ww * 0.95);
-  aura.addColorStop(0, 'rgba(255,255,255,0.03)');
-  aura.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = aura;
-  ctx.fillRect(x - 160, y - 160, ww + 320, wh + 320);
-
-  // Зовнішня темна рама
-  ctx.fillStyle = '#0d0d0d';
-  // верх
-  ctx.fillRect(x, y, ww, f);
-  // низ (трохи масивніший підвіконня-край)
-  ctx.fillRect(x - 8, y + wh - f - 6, ww + 16, f + 12);
-  // ліво
-  ctx.fillRect(x, y, f, wh);
-  // право
-  ctx.fillRect(x + ww - f, y, f, wh);
-
-  // Тонкий край світла на скосі рами
-  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-  ctx.lineWidth = 1.2;
-  ctx.strokeRect(x + 0.5, y + 0.5, ww - 1, wh - 1);
-
-  // Хрестовина / імпост усередині
-  const midX = x + ww * 0.5 - m * 0.5;
-  const midY = y + wh * 0.54 - m * 0.5;
-  ctx.fillStyle = '#0b0b0b';
-  ctx.fillRect(midX, y + f, m, wh - f * 2);
-  ctx.fillRect(x + f, midY, ww - f * 2, m);
-
-  ctx.restore();
-}
-
-// ---------- Частинки в порожнечі ----------
-function drawVoidSpecks(dt) {
-  for (const s of specks) {
-    s.x += s.vx * dt;
-    s.y += s.vy * dt;
-    if (s.x < 0) s.x = W;
-    if (s.x > W) s.x = 0;
-    if (s.y < 0) s.y = H;
-    if (s.y > H) s.y = 0;
-    ctx.fillStyle = `rgba(255,255,255,${s.a})`;
-    ctx.fillRect(s.x, s.y, s.s, s.s);
+function drawDust(dt) {
+  for (const p of dust) {
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    if (p.x < 0) p.x = W;
+    if (p.x > W) p.x = 0;
+    if (p.y < 0) p.y = H;
+    if (p.y > H) p.y = 0;
+    ctx.fillStyle = `rgba(255,255,255,${p.a})`;
+    ctx.fillRect(p.x, p.y, p.s, p.s);
   }
 }
 
 // ---------- Панель керування ----------
 const panel = document.getElementById('panel');
-panel.innerHTML = '<h1>FRANCO / 04 WINDOW</h1>';
+panel.innerHTML = '<h1>FRANCO / 05 SHADOW</h1>';
 const grainEl = document.getElementById('grain');
 
 controls.forEach(([key, label, min, max, stp]) => {
@@ -409,6 +408,7 @@ panel.insertAdjacentHTML('beforeend',
 })();
 
 // ---------- Головний цикл ----------
+let roomLayer = null;
 let T = parseFloat(new URLSearchParams(location.search).get('t')) || 0;
 let paused = false;
 let last = performance.now();
@@ -416,7 +416,8 @@ let last = performance.now();
 function restart() {
   T = 0;
   P.seed = Math.floor(Math.random() * 1e6);
-  buildSceneData(P.seed);
+  roomLayer = buildRoomLayer(P.seed);
+  initDust(P.seed);
 }
 
 document.getElementById('bNew').onclick = restart;
@@ -438,27 +439,26 @@ function frame(now) {
   const dt = paused ? 0 : dtReal * P.speed;
   T += dt;
 
-  // Зациклення після повного завершення циклу + коротка пауза в темряві
-  const cycleTotal = P.duration + 3;
-  if (T > cycleTotal) {
+  const totalEnd = P.vanishStart + P.vanishDur + P.afterglow;
+  if (T > totalEnd + 3) {
     T = 0;
   }
 
-  const w = weatherAt(T);
+  const mProg = smooth(P.morphStart, P.morphStart + P.morphDur, T);
+  const chairAlpha = 1 - smooth(P.vanishStart, P.vanishStart + P.vanishDur, T);
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
-  ctx.fillStyle = '#050505';
-  ctx.fillRect(0, 0, W, H);
+  ctx.drawImage(roomLayer, 0, 0);
 
-  drawVoidSpecks(dt);
-  drawWeatherInside(T, w);
-  drawWindowFrame(WIN, w);
+  drawMorphingShadow(ctx, T, mProg, chairAlpha);
+  drawChair(ctx, chairAlpha);
+  drawDust(dt);
 
-  // Плавний вхід і вихід у чорний на межі циклу
+  // Плавний вхід і вихід у чорний
   let fade = 0;
   if (T < 1.8) fade = Math.max(fade, 1 - T / 1.8);
-  if (T > P.duration) fade = Math.max(fade, (T - P.duration) / 3);
+  if (T > totalEnd) fade = Math.max(fade, (T - totalEnd) / 3);
   if (fade > 0) {
     ctx.fillStyle = `rgba(0,0,0,${clamp01(fade)})`;
     ctx.fillRect(0, 0, W, H);
@@ -469,7 +469,8 @@ function frame(now) {
 }
 
 try {
-  buildSceneData(P.seed);
+  roomLayer = buildRoomLayer(P.seed);
+  initDust(P.seed);
   requestAnimationFrame(t => { last = t; frame(t); });
 } catch (e) {
   document.getElementById('err').textContent = 'Помилка: ' + e.message;
