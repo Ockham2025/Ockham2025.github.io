@@ -2,15 +2,15 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<title>FRANCO 08 — Eye in the Field</title>
+<title>FRANCO 09 — Eraser</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   body { display: flex; align-items: center; justify-content: center; }
-  #stage { position: relative; width: min(100vw, calc(100vh * 9 / 16)); aspect-ratio: 9 / 16; background: #141414; }
+  #stage { position: relative; width: min(100vw, calc(100vh * 9 / 16)); aspect-ratio: 9 / 16; background: #1a1a1a; }
   #stage canvas { width: 100%; height: 100%; display: block; }
   #vig { position: absolute; inset: 0; pointer-events: none;
-         background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 52%, rgba(0,0,0,.38) 100%); }
+         background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 52%, rgba(0,0,0,.34) 100%); }
   #grain { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay; opacity: .18; }
   body.hide-ui { cursor: none; }
   #panel {
@@ -41,10 +41,10 @@
 
 <script>
 /* ============================================================
-   FRANCO 08 — EYE IN THE FIELD
-   Порожнє поле. Нічого не відбувається. Камера повільно
-   віддаляється. У небі з'являється величезне око.
-   Воно моргає. І все зникає.
+   FRANCO 09 — ERASER
+   Людина малює на підлозі лінію. Потім стирає її.
+   Потім стирає стіну, кімнату, себе. Наприкінці залишається
+   тільки гумка. Вона теж починає зменшуватися.
 
    КЕРУВАННЯ
    H — сховати/показати панель і курсор (для запису)
@@ -59,27 +59,38 @@ const W = 1080, H = 1920;
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
 
+const ROOM = {
+  floorY: 1240,
+  wallLeft: 170,
+  wallRight: 910,
+  wallTop: 340,
+  lineX1: 250,
+  lineX2: 520,
+  lineY: 1320
+};
+
 // ---------- Параметри ----------
 const P = {
-  pullbackDur: 32,  // скільки секунд камера повільно віддаляється
-  eyeAppear: 16,    // з якої секунди в небі починає проступати око
-  blinkTime: 34,    // момент моргання великого ока
-  vanishStart: 42,  // з якої секунди все починає зникати
-  vanishDur: 7,     // скільки секунд триває зникнення
-  speed: 1.0,       // швидкість часу
-  brightness: 1.0,  // загальна світлість сцени
-  grain: 0.18,      // зерно
-  seed: 8
+  drawDur: 8,        // скільки секунд людина малює лінію на підлозі
+  eraseLineDur: 6,   // скільки секунд стирає лінію
+  eraseRoomDur: 16,  // скільки секунд стирає стіну і кімнату
+  eraseSelfDur: 10,  // скільки секунд стирає себе
+  shrinkDur: 9,      // скільки секунд зменшується сама гумка
+  speed: 1.0,        // швидкість часу
+  brightness: 1.0,   // світлість сцени
+  grain: 0.18,       // зерно
+  seed: 9
 };
 
 const controls = [
-  ['pullbackDur', 'віддалення, с',     10, 80, 1],
-  ['eyeAppear',   'поява ока, с',      2, 60, 1],
-  ['blinkTime',   'момент моргання, с', 5, 75, 1],
-  ['vanishStart', 'зникнення, с',      10, 90, 1],
-  ['speed',       'швидкість часу',    0.2, 3, 0.05],
-  ['brightness',  'світлість',         0.6, 1.35, 0.02],
-  ['grain',       'зерно',             0.0, 0.5, 0.01]
+  ['drawDur',      'малює лінію, с',    3, 20, 1],
+  ['eraseLineDur', 'стирає лінію, с',    2, 18, 1],
+  ['eraseRoomDur', 'стирає кімнату, с',  5, 40, 1],
+  ['eraseSelfDur', 'стирає себе, с',     3, 25, 1],
+  ['shrinkDur',    'зменшення гумки, с', 3, 25, 1],
+  ['speed',        'швидкість часу',     0.2, 3, 0.05],
+  ['brightness',   'світлість',          0.65, 1.3, 0.02],
+  ['grain',        'зерно',              0.0, 0.5, 0.01]
 ];
 
 // ---------- Допоміжне ----------
@@ -104,217 +115,204 @@ function vnoise(x, y) {
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
 }
 function fbm(x, y) {
-  return 0.56 * vnoise(x, y) + 0.28 * vnoise(x * 2.04 + 1.3, y * 2.04 - 2.7) + 0.16 * vnoise(x * 4.1 - 2.9, y * 4.1 + 3.8);
+  return 0.56 * vnoise(x, y) + 0.28 * vnoise(x * 2.04 + 1.1, y * 2.04 - 2.2) + 0.16 * vnoise(x * 4.1 - 3.3, y * 4.1 + 4.1);
 }
 const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
 const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const lerp = (a, b, t) => a + (b - a) * t;
 
-// ---------- Трава та стебла поля ----------
-let fieldTufts = [];
+// ---------- Шар кімнати (стіна та підлога) ----------
+let roomCanvas = null;
+let crumbs = [];
 
-function buildFieldTufts(seed) {
-  const r = mulberry32(seed * 61 + 17);
-  fieldTufts = [];
-  for (let i = 0; i < 420; i++) {
-    const depth = Math.pow(r(), 1.35); // 0 = біля горизонту, 1 = ближче до низу кадру
-    const x = (r() - 0.5) * 2.2;    // ширше за кадр, щоб під час віддалення не було порожніх країв
-    const h = lerp(6, 54, depth);
-    const lean = (r() - 0.5) * 0.45;
-    const shade = lerp(0.46, 0.24, depth) + (r() - 0.5) * 0.08;
-    fieldTufts.push({ depth, x, h, lean, shade });
+function buildRoomCanvas(seed) {
+  const r = mulberry32(seed * 83 + 19);
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const g = c.getContext('2d');
+  const img = g.createImageData(W, H);
+  const d = img.data;
+
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      let v;
+      if (y < ROOM.floorY) {
+        const n = (fbm(x * 0.007, y * 0.007) - 0.5) * 0.05 + (hash2(x, y) - 0.5) * 0.02;
+        v = 0.78 + n;
+      } else {
+        const fy = (y - ROOM.floorY) / (H - ROOM.floorY);
+        const persp = (x - W * 0.5) / (1 + fy * 0.7);
+        const board = Math.abs(Math.sin(persp * 0.032)) < 0.018 ? -0.04 : 0;
+        const n = (fbm(x * 0.01, y * 0.02) - 0.5) * 0.07 + (hash2(x, y) - 0.5) * 0.025;
+        v = 0.64 - 0.12 * fy + n + board;
+      }
+      const k = Math.max(0, Math.min(1, v)) * 255;
+      const idx = (y * W + x) * 4;
+      d[idx] = d[idx + 1] = d[idx + 2] = k;
+      d[idx + 3] = 255;
+    }
   }
-  fieldTufts.sort((a, b) => a.depth - b.depth);
+  g.putImageData(img, 0, 0);
+
+  // Чіткі межі стіни, кутів і підлоги
+  g.save();
+  g.strokeStyle = 'rgba(30,30,30,0.25)';
+  g.lineWidth = 2.5;
+  g.beginPath();
+  g.moveTo(0, ROOM.floorY);
+  g.lineTo(W, ROOM.floorY);
+  g.stroke();
+
+  g.strokeStyle = 'rgba(30,30,30,0.14)';
+  g.lineWidth = 1.5;
+  g.beginPath();
+  g.moveTo(ROOM.wallLeft, ROOM.wallTop);
+  g.lineTo(ROOM.wallLeft, ROOM.floorY);
+  g.lineTo(ROOM.wallRight, ROOM.floorY);
+  g.lineTo(ROOM.wallRight, ROOM.wallTop);
+  g.lineTo(ROOM.wallLeft, ROOM.wallTop);
+  g.stroke();
+  g.restore();
+
+  crumbs = [];
+  for (let i = 0; i < 65; i++) {
+    crumbs.push({
+      x: ROOM.lineX1 + r() * (ROOM.lineX2 - ROOM.lineX1),
+      y: ROOM.lineY + (r() - 0.5) * 28,
+      vx: (r() - 0.5) * 18,
+      vy: -6 - r() * 14,
+      r: 1.5 + r() * 2.2,
+      life: 0,
+      maxLife: 1.5 + r() * 2.5
+    });
+  }
+
+  return c;
 }
 
-// ---------- Малювання неба і поля з урахуванням віддалення камери ----------
-function drawLandscape(T, zoomScale, horizonY) {
-  // Світле похмуро-хмарне небо
-  const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
-  skyGrad.addColorStop(0, '#8c8d8a');
-  skyGrad.addColorStop(0.55, '#b6b6b2');
-  skyGrad.addColorStop(1, '#d4d3ce');
-  ctx.fillStyle = skyGrad;
-  ctx.fillRect(0, 0, W, horizonY + 2);
+// ---------- Крихти від гумки ----------
+function spawnCrumbs(x, y, count = 4) {
+  for (let i = 0; i < count; i++) {
+    crumbs.push({
+      x: x + (Math.random() - 0.5) * 18,
+      y: y + (Math.random() - 0.5) * 12,
+      vx: (Math.random() - 0.5) * 32,
+      vy: -8 - Math.random() * 24,
+      r: 1.2 + Math.random() * 2.4,
+      life: 0,
+      maxLife: 1.0 + Math.random() * 1.8
+    });
+  }
+}
 
-  // М'які хмарні маси в небі
+function updateAndDrawCrumbs(dt) {
   ctx.save();
-  for (let i = 0; i < 7; i++) {
-    const cx = ((i * 290 + T * (5 + i * 1.4)) % (W + 500)) - 250;
-    const cy = 150 + i * 105;
-    const rx = 240 + (i % 3) * 90;
-    const ry = 46 + (i % 2) * 24;
-    const cg = ctx.createRadialGradient(cx, cy, ry * 0.1, cx, cy, rx);
-    cg.addColorStop(0, 'rgba(245,245,242,0.22)');
-    cg.addColorStop(1, 'rgba(245,245,242,0)');
-    ctx.fillStyle = cg;
+  for (let i = crumbs.length - 1; i >= 0; i--) {
+    const c = crumbs[i];
+    c.life += dt;
+    if (c.life >= c.maxLife) {
+      crumbs.splice(i, 1);
+      continue;
+    }
+    c.x += c.vx * dt;
+    c.y += c.vy * dt;
+    c.vy += 28 * dt; // легке осідання
+    const a = (1 - c.life / c.maxLife) * 0.55;
+    ctx.fillStyle = `rgba(248,248,246,${a.toFixed(3)})`;
     ctx.beginPath();
-    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
-
-  // Поле нижче лінії горизонту
-  const fieldGrad = ctx.createLinearGradient(0, horizonY, 0, H);
-  fieldGrad.addColorStop(0, '#9a9992');
-  fieldGrad.addColorStop(0.35, '#7c7b74');
-  fieldGrad.addColorStop(1, '#55544e');
-  ctx.fillStyle = fieldGrad;
-  ctx.fillRect(0, horizonY, W, H - horizonY);
-
-  // Тонкі горизонтальні пасма серпанку вздовж поля
-  ctx.save();
-  for (let i = 0; i < 9; i++) {
-    const fy = horizonY + ((i + 0.5) / 9) * (H - horizonY);
-    ctx.fillStyle = `rgba(225,224,218,${(0.08 * (1 - i / 11)).toFixed(3)})`;
-    ctx.fillRect(0, fy - 4, W, 8);
-  }
-  ctx.restore();
-
-  // Пучки сухої трави / стебел, що зменшуються при віддаленні камери
-  const breeze = Math.sin(T * 0.9) * 0.08;
-  ctx.save();
-  ctx.lineCap = 'round';
-  for (const t of fieldTufts) {
-    const screenY = horizonY + Math.pow(t.depth, 1.15) * (H - horizonY);
-    const screenX = W * 0.5 + t.x * W * 0.55;
-    const tuftH = t.h * zoomScale;
-    if (tuftH < 2.2) continue;
-
-    const v = Math.round(clamp01(t.shade) * 255);
-    ctx.strokeStyle = `rgba(${v},${v},${v - 4},0.65)`;
-    ctx.lineWidth = Math.max(0.8, 1.8 * zoomScale);
-
-    const tipX = screenX + (t.lean + breeze) * tuftH * 0.65;
-    const tipY = screenY - tuftH;
-
-    ctx.beginPath();
-    ctx.moveTo(screenX, screenY);
-    ctx.quadraticCurveTo(screenX + t.lean * tuftH * 0.25, screenY - tuftH * 0.5, tipX, tipY);
-    ctx.stroke();
-  }
-  ctx.restore();
 }
 
-// ---------- Величезне око в небі, яке з'являється та моргає ----------
-function drawSkyEye(T, horizonY, zoomScale) {
-  const vis = smooth(P.eyeAppear, P.eyeAppear + 8, T);
-  if (vis <= 0.005) return;
+// ---------- Малювання гумки ----------
+function drawEraser(g, x, y, scale, angle = -0.25) {
+  if (scale <= 0.02) return;
+  g.save();
+  g.translate(x, y);
+  g.scale(scale, scale);
+  g.rotate(angle);
 
-  // Розмір ока великий, але узгоджений із віддаленням камери
-  const eyeW = 390 * clamp01(0.72 + zoomScale * 0.28);
-  const baseEyeH = 185 * clamp01(0.72 + zoomScale * 0.28);
-  const cx = W * 0.5 + Math.sin(T * 0.32) * 14;
-  const cy = lerp(horizonY * 0.44, horizonY * 0.56, 1 - zoomScale);
+  const w = 44, h = 18;
+  // Тінь під гумкою
+  g.fillStyle = 'rgba(0,0,0,0.22)';
+  g.fillRect(-w * 0.5 + 2, -h * 0.5 + 5, w, h);
 
-  // Повільне моргання у момент blinkTime (плюс тихе моргання за 4.5 с, якщо цикл довший)
-  const blinkAt = (tCenter) => {
-    const d = Math.abs(T - tCenter);
-    if (d > 0.42) return 0;
-    return Math.pow(Math.cos((d / 0.42) * (Math.PI * 0.5)), 2);
-  };
-  const blinkAmt = Math.max(blinkAt(P.blinkTime), blinkAt(P.blinkTime + 5.5));
-  const openness = clamp01(1 - blinkAmt * 0.96);
+  // Сам брусок гумки (світло-сірий з темнішим торцем)
+  g.fillStyle = '#cfcfcb';
+  g.strokeStyle = '#262626';
+  g.lineWidth = 1.8;
+  g.beginPath();
+  g.roundRect(-w * 0.5, -h * 0.5, w, h, 3);
+  g.fill();
+  g.stroke();
 
-  const curH = Math.max(4, baseEyeH * openness);
+  // «Паперовий» пояс / фаска на гумці
+  g.fillStyle = '#9e9e9a';
+  g.fillRect(-w * 0.12, -h * 0.5 + 1, w * 0.34, h - 2);
 
-  ctx.save();
-  ctx.globalAlpha = clamp01(vis * 0.94);
+  g.restore();
+}
 
-  // М'яке атмосферне світіння/хмарне кільце навколо ока
-  const glow = ctx.createRadialGradient(cx, cy, eyeW * 0.2, cx, cy, eyeW * 1.15);
-  glow.addColorStop(0, 'rgba(248,248,245,0.25)');
-  glow.addColorStop(0.65, 'rgba(210,210,206,0.08)');
-  glow.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = glow;
-  ctx.beginPath();
-  ctx.arc(cx, cy, eyeW * 1.15, 0, Math.PI * 2);
-  ctx.fill();
+// ---------- Малювання людини ----------
+function drawPerson(g, px, py, bend, selfAlpha, eraserInHand, eraserScale) {
+  if (selfAlpha <= 0.01) return;
+  g.save();
+  g.globalAlpha = clamp01(selfAlpha);
+  g.strokeStyle = '#1b1b1b';
+  g.fillStyle = '#1b1b1b';
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
 
-  // Мигдалеподібна форма ока
-  const eyePath = () => {
-    ctx.beginPath();
-    ctx.moveTo(cx - eyeW, cy);
-    ctx.quadraticCurveTo(cx, cy - curH * 1.25, cx + eyeW, cy);
-    ctx.quadraticCurveTo(cx, cy + curH * 1.25, cx - eyeW, cy);
-    ctx.closePath();
-  };
+  const hipY = py - 88;
+  const shX = px + bend * 46;
+  const shY = hipY - 76 + Math.abs(bend) * 18;
+  const headX = shX + bend * 18;
+  const headY = shY - 22;
 
-  // Білок ока (світло-сірий, інтегрований у похмуре небо)
-  eyePath();
-  ctx.fillStyle = '#dcdcd7';
-  ctx.fill();
+  // Ноги
+  g.lineWidth = 12;
+  g.beginPath();
+  g.moveTo(px - 4, hipY);
+  g.lineTo(px - 22, py);
+  g.moveTo(px + 4, hipY);
+  g.lineTo(px + 20, py);
+  g.stroke();
 
-  // Обрізаємо райдужку та зіницю всередині ока
-  ctx.save();
-  eyePath();
-  ctx.clip();
+  // Тулуб
+  g.lineWidth = 20;
+  g.beginPath();
+  g.moveTo(px, hipY);
+  g.lineTo(shX, shY);
+  g.stroke();
 
-  const lookX = Math.sin(T * 0.48) * 26;
-  const lookY = Math.cos(T * 0.37) * 10 * openness;
-  const irisX = cx + lookX;
-  const irisY = cy + lookY;
-  const irisR = Math.min(baseEyeH * 0.78, 128) * clamp01(0.75 + zoomScale * 0.25);
+  // Рука до точки дії
+  const handX = eraserInHand[0];
+  const handY = eraserInHand[1];
+  g.lineWidth = 9;
+  g.beginPath();
+  g.moveTo(shX, shY + 4);
+  g.lineTo(handX, handY);
+  g.stroke();
 
-  // Райдужка
-  const irisGrad = ctx.createRadialGradient(irisX, irisY, irisR * 0.15, irisX, irisY, irisR);
-  irisGrad.addColorStop(0, '#3a3a38');
-  irisGrad.addColorStop(0.65, '#5d5d59');
-  irisGrad.addColorStop(1, '#262624');
-  ctx.fillStyle = irisGrad;
-  ctx.beginPath();
-  ctx.arc(irisX, irisY, irisR, 0, Math.PI * 2);
-  ctx.fill();
+  // Голова
+  g.beginPath();
+  g.arc(headX, headY, 13, 0, Math.PI * 2);
+  g.fill();
 
-  // Тонкі радіальні прожилки райдужки
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-  ctx.lineWidth = 1;
-  for (let i = 0; i < 36; i++) {
-    const a = (i / 36) * Math.PI * 2;
-    ctx.beginPath();
-    ctx.moveTo(irisX + Math.cos(a) * irisR * 0.32, irisY + Math.sin(a) * irisR * 0.32);
-    ctx.lineTo(irisX + Math.cos(a) * irisR * 0.94, irisY + Math.sin(a) * irisR * 0.94);
-    ctx.stroke();
+  // Гумка в руці, поки людина ще не зникла
+  if (eraserScale > 0.02) {
+    drawEraser(g, handX, handY, eraserScale, -0.3 + bend * 0.2);
   }
 
-  // Зіниця
-  const pupilR = irisR * 0.42;
-  ctx.fillStyle = '#121212';
-  ctx.beginPath();
-  ctx.arc(irisX, irisY, pupilR, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Світловий блік
-  if (openness > 0.22) {
-    ctx.fillStyle = 'rgba(255,255,255,0.62)';
-    ctx.beginPath();
-    ctx.ellipse(irisX - pupilR * 0.45, irisY - pupilR * 0.45, pupilR * 0.24, pupilR * 0.15, -0.5, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Легка тінь повік зверху і знизу
-  const lidGrad = ctx.createLinearGradient(cx, cy - curH, cx, cy + curH);
-  lidGrad.addColorStop(0, 'rgba(30,30,30,0.42)');
-  lidGrad.addColorStop(0.25, 'rgba(30,30,30,0)');
-  lidGrad.addColorStop(0.75, 'rgba(30,30,30,0)');
-  lidGrad.addColorStop(1, 'rgba(30,30,30,0.35)');
-  ctx.fillStyle = lidGrad;
-  ctx.fillRect(cx - eyeW, cy - curH * 1.3, eyeW * 2, curH * 2.6);
-
-  ctx.restore();
-
-  // Чіткий контур повік
-  eyePath();
-  ctx.strokeStyle = 'rgba(25,25,25,0.68)';
-  ctx.lineWidth = 3.2;
-  ctx.stroke();
-
-  ctx.restore();
+  g.restore();
 }
 
 // ---------- Панель керування ----------
 const panel = document.getElementById('panel');
-panel.innerHTML = '<h1>FRANCO / 08 EYE</h1>';
+panel.innerHTML = '<h1>FRANCO / 09 ERASER</h1>';
 const grainEl = document.getElementById('grain');
 
 controls.forEach(([key, label, min, max, stp]) => {
@@ -361,6 +359,7 @@ panel.insertAdjacentHTML('beforeend',
 })();
 
 // ---------- Головний цикл ----------
+let roomCanvasCache = null;
 let T = parseFloat(new URLSearchParams(location.search).get('t')) || 0;
 let paused = false;
 let last = performance.now();
@@ -368,7 +367,7 @@ let last = performance.now();
 function restart() {
   T = 0;
   P.seed = Math.floor(Math.random() * 1e6);
-  buildFieldTufts(P.seed);
+  roomCanvasCache = buildRoomCanvas(P.seed);
 }
 
 document.getElementById('bNew').onclick = restart;
@@ -390,35 +389,114 @@ function frame(now) {
   const dt = paused ? 0 : dtReal * P.speed;
   T += dt;
 
-  const totalEnd = P.vanishStart + P.vanishDur;
-  if (T > totalEnd + 3) {
+  const t1 = P.drawDur;
+  const t2 = t1 + P.eraseLineDur;
+  const t3 = t2 + P.eraseRoomDur;
+  const t4 = t3 + P.eraseSelfDur;
+  const t5 = t4 + P.shrinkDur;
+  const totalEnd = t5 + 3;
+
+  if (T > totalEnd + 2.5) {
     T = 0;
   }
 
-  // Камера повільно віддаляється (масштаб трави/деталей плавно зменшується, горизонт піднімається)
-  const pullP = smooth(0, P.pullbackDur, T);
-  const zoomScale = lerp(1.0, 0.36, pullP);
-  const horizonY = lerp(1180, 960, pullP);
-
-  // Зникнення всього наприкінці
-  const vanishP = smooth(P.vanishStart, P.vanishStart + P.vanishDur, T);
+  const pDraw = smooth(0, t1, T);
+  const pEraseLine = smooth(t1, t2, T);
+  const pEraseRoom = smooth(t2, t3, T);
+  const pEraseSelf = smooth(t3, t4, T);
+  const pShrink = smooth(t4, t5, T);
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
   ctx.filter = `brightness(${P.brightness})`;
 
-  drawLandscape(T, zoomScale, horizonY);
-  drawSkyEye(T, horizonY, zoomScale);
+  // Світлий порожній простір за межами кімнати
+  ctx.fillStyle = '#c8c8c4';
+  ctx.fillRect(0, 0, W, H);
 
-  // Плавне розчинення в світло-сірий / білий серпанок наприкінці
-  if (vanishP > 0.005) {
-    ctx.fillStyle = `rgba(218,218,214,${clamp01(vanishP).toFixed(3)})`;
-    ctx.fillRect(0, 0, W, H);
+  // Кімнату стираємо зверху/з країв до центру
+  const roomAlpha = clamp01(1 - pEraseRoom);
+  if (roomAlpha > 0.005) {
+    ctx.save();
+    ctx.globalAlpha = roomAlpha;
+    ctx.drawImage(roomCanvasCache, 0, 0);
+
+    // Світлі «стерті» плями під час стирання кімнати
+    if (pEraseRoom > 0.02) {
+      const wipeY = lerp(ROOM.wallTop, ROOM.floorY + 240, pEraseRoom);
+      const grad = ctx.createLinearGradient(0, ROOM.wallTop, 0, wipeY + 90);
+      grad.addColorStop(0, 'rgba(200,200,196,0.95)');
+      grad.addColorStop(1, 'rgba(200,200,196,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(ROOM.wallLeft - 40, ROOM.wallTop - 40, ROOM.wallRight - ROOM.wallLeft + 80, wipeY - ROOM.wallTop + 130);
+    }
+    ctx.restore();
   }
 
-  // Легкий вхід на старті
+  // Лінія на підлозі: з'являється зліва направо, потім стирається зліва направо
+  const drawnEndX = lerp(ROOM.lineX1, ROOM.lineX2, pDraw);
+  const erasedEndX = lerp(ROOM.lineX1, drawnEndX, pEraseLine);
+  if (drawnEndX > erasedEndX + 1 && roomAlpha > 0.02) {
+    ctx.save();
+    ctx.globalAlpha = roomAlpha * 0.85;
+    ctx.strokeStyle = '#1c1c1c';
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(erasedEndX, ROOM.lineY);
+    ctx.lineTo(drawnEndX, ROOM.lineY);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Позиція людини та точки роботи
+  const personX = 630;
+  const personY = ROOM.floorY + 125;
+  let bend = 0.25;
+  let handPos = [drawnEndX, ROOM.lineY];
+
+  if (T < t1) {
+    bend = 0.42 + Math.sin(T * 5) * 0.05;
+    handPos = [drawnEndX, ROOM.lineY];
+  } else if (T < t2) {
+    bend = 0.45 + Math.sin(T * 8) * 0.08;
+    handPos = [erasedEndX + Math.sin(T * 12) * 10, ROOM.lineY];
+    if (!paused && Math.random() < 0.35) spawnCrumbs(handPos[0], handPos[1], 2);
+  } else if (T < t3) {
+    bend = -0.15 + Math.sin(T * 6) * 0.12;
+    const wx = lerp(ROOM.wallLeft + 60, ROOM.wallRight - 60, (Math.sin(T * 0.9) + 1) * 0.5);
+    const wy = lerp(ROOM.wallTop + 60, ROOM.floorY + 120, pEraseRoom);
+    handPos = [wx, wy];
+    if (!paused && Math.random() < 0.4) spawnCrumbs(handPos[0], handPos[1], 2);
+  } else {
+    bend = 0.05;
+    handPos = [personX - 24, personY - 95];
+  }
+
+  const selfAlpha = clamp01(1 - pEraseSelf);
+  const eraserScale = pShrink > 0 ? clamp01(1 - pShrink) : 1;
+
+  if (selfAlpha > 0.01) {
+    drawPerson(ctx, personX, personY, bend, selfAlpha, handPos, eraserScale);
+  }
+
+  // Коли людина вже стерта, залишається сама гумка посередині і зменшується
+  if (selfAlpha <= 0.05 && eraserScale > 0.01) {
+    const finalX = lerp(personX - 24, W * 0.5, smooth(0.5, 1, pEraseSelf));
+    const finalY = lerp(personY - 95, H * 0.52, smooth(0.5, 1, pEraseSelf));
+    if (!paused && pShrink > 0.05 && Math.random() < 0.25) spawnCrumbs(finalX, finalY, 1);
+    drawEraser(ctx, finalX, finalY, eraserScale * 1.35, -0.22 + Math.sin(T * 2) * 0.05);
+  }
+
+  updateAndDrawCrumbs(dt);
+
+  // Плавний вхід і вихід у світло-сірий тон
   if (T < 1.2) {
-    ctx.fillStyle = `rgba(218,218,214,${clamp01(1 - T / 1.2).toFixed(3)})`;
+    ctx.fillStyle = `rgba(200,200,196,${clamp01(1 - T / 1.2).toFixed(3)})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+  if (T > totalEnd) {
+    ctx.fillStyle = `rgba(200,200,196,${clamp01((T - totalEnd) / 2.5).toFixed(3)})`;
     ctx.fillRect(0, 0, W, H);
   }
 
@@ -428,7 +506,7 @@ function frame(now) {
 }
 
 try {
-  buildFieldTufts(P.seed);
+  roomCanvasCache = buildRoomCanvas(P.seed);
   requestAnimationFrame(t => { last = t; frame(t); });
 } catch (e) {
   document.getElementById('err').textContent = 'Помилка: ' + e.message;
