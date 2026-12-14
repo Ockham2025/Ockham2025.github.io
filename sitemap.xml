@@ -1,13 +1,102 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://franco.com.ua/</loc></url>
-  <url><loc>https://franco.com.ua/about/</loc></url>
-  <url><loc>https://franco.com.ua/music/</loc></url>
-  <url><loc>https://franco.com.ua/music/pbo/</loc></url>
-  <url><loc>https://franco.com.ua/music/tremor-lp/</loc></url>
-  <url><loc>https://franco.com.ua/music/tuneli-lp/</loc></url>
-  <url><loc>https://franco.com.ua/videos/</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+
+  <!-- Home -->
+  <url>
+    <loc>https://franco.com.ua/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://franco.com.ua/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franco.com.ua/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://franco.com.ua/"/>
+  </url>
+  <url>
+    <loc>https://franco.com.ua/en/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://franco.com.ua/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franco.com.ua/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://franco.com.ua/"/>
+  </url>
+
+  <!-- About -->
+  <url>
+    <loc>https://franco.com.ua/about/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://franco.com.ua/about/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franco.com.ua/en/about/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://franco.com.ua/about/"/>
+  </url>
+  <url>
+    <loc>https://franco.com.ua/en/about/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://franco.com.ua/about/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franco.com.ua/en/about/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://franco.com.ua/about/"/>
+  </url>
+
+  <!-- Music -->
+  <url>
+    <loc>https://franco.com.ua/music/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://franco.com.ua/music/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franco.com.ua/en/music/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://franco.com.ua/music/"/>
+  </url>
+  <url>
+    <loc>https://franco.com.ua/en/music/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://franco.com.ua/music/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franco.com.ua/en/music/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://franco.com.ua/music/"/>
+  </url>
+  <url>
+    <loc>https://franco.com.ua/music/pbo/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://franco.com.ua/music/pbo/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franco.com.ua/en/music/pbo/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://franco.com.ua/music/pbo/"/>
+  </url>
+  <url>
+    <loc>https://franco.com.ua/en/music/pbo/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://franco.com.ua/music/pbo/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franco.com.ua/en/music/pbo/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://franco.com.ua/music/pbo/"/>
+  </url>
+  <url>
+    <loc>https://franco.com.ua/music/tremor-lp/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://franco.com.ua/music/tremor-lp/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franco.com.ua/en/music/tremor-lp/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://franco.com.ua/music/tremor-lp/"/>
+  </url>
+  <url>
+    <loc>https://franco.com.ua/en/music/tremor-lp/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://franco.com.ua/music/tremor-lp/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franco.com.ua/en/music/tremor-lp/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://franco.com.ua/music/tremor-lp/"/>
+  </url>
+  <url>
+    <loc>https://franco.com.ua/music/tuneli-lp/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://franco.com.ua/music/tuneli-lp/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franco.com.ua/en/music/tuneli-lp/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://franco.com.ua/music/tuneli-lp/"/>
+  </url>
+  <url>
+    <loc>https://franco.com.ua/en/music/tuneli-lp/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://franco.com.ua/music/tuneli-lp/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franco.com.ua/en/music/tuneli-lp/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://franco.com.ua/music/tuneli-lp/"/>
+  </url>
+
+  <!-- Videos -->
+  <url>
+    <loc>https://franco.com.ua/videos/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://franco.com.ua/videos/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franco.com.ua/en/videos/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://franco.com.ua/videos/"/>
+  </url>
+  <url>
+    <loc>https://franco.com.ua/en/videos/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://franco.com.ua/videos/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franco.com.ua/en/videos/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://franco.com.ua/videos/"/>
+  </url>
+
+  <!-- Notes (Ukrainian only, no English pair) -->
   <url><loc>https://franco.com.ua/notes/</loc></url>
+  <url><loc>https://franco.com.ua/notes/15-years/</loc></url>
   <url><loc>https://franco.com.ua/notes/dublab-september-2026/</loc></url>
   <url><loc>https://franco.com.ua/notes/mayak-ne-pratsiuie/</loc></url>
   <url><loc>https://franco.com.ua/notes/hrim-i-krov/</loc></url>
@@ -38,6 +127,33 @@
   <url><loc>https://franco.com.ua/notes/ep-2015/</loc></url>
   <url><loc>https://franco.com.ua/notes/single-tanho/</loc></url>
   <url><loc>https://franco.com.ua/notes/first-show-2012/</loc></url>
-  <url><loc>https://franco.com.ua/privacy-policy/</loc></url>
-  <url><loc>https://franco.com.ua/reach-us/</loc></url>
+
+  <!-- Privacy policy -->
+  <url>
+    <loc>https://franco.com.ua/privacy-policy/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://franco.com.ua/privacy-policy/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franco.com.ua/en/privacy-policy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://franco.com.ua/privacy-policy/"/>
+  </url>
+  <url>
+    <loc>https://franco.com.ua/en/privacy-policy/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://franco.com.ua/privacy-policy/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franco.com.ua/en/privacy-policy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://franco.com.ua/privacy-policy/"/>
+  </url>
+
+  <!-- Contacts -->
+  <url>
+    <loc>https://franco.com.ua/reach-us/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://franco.com.ua/reach-us/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franco.com.ua/en/reach-us/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://franco.com.ua/reach-us/"/>
+  </url>
+  <url>
+    <loc>https://franco.com.ua/en/reach-us/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://franco.com.ua/reach-us/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://franco.com.ua/en/reach-us/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://franco.com.ua/reach-us/"/>
+  </url>
+
 </urlset>
