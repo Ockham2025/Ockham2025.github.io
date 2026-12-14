@@ -1,518 +1,875 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-<meta charset="utf-8">
-<title>FRANCO 09 — Eraser</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>document.documentElement.classList.add('js');</script>
+<title>FRANCO | Офіційний сайт</title>
+<meta name="description" content="FRANCO — український гурт, заснований у 2011 році. Досі в процесі.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://franco.com.ua/#website",
+      "url": "https://franco.com.ua/",
+      "name": "FRANCO",
+      "inLanguage": "uk",
+      "publisher": {
+        "@id": "https://franco.com.ua/#musicgroup"
+      }
+    },
+    {
+      "@type": "MusicGroup",
+      "@id": "https://franco.com.ua/#musicgroup",
+      "name": "FRANCO",
+      "url": "https://franco.com.ua/",
+      "description": "FRANCO — незалежний альтернативний рок-гурт із Києва, заснований у грудні 2011 року Валентином Федишеном. Гурт виконує авторську музику українською мовою.",
+      "disambiguatingDescription": "Український музичний гурт FRANCO, заснований у Києві у 2011 році Валентином Федишеном. Офіційний сайт: franco.com.ua.",
+      "foundingDate": "2011",
+      "foundingLocation": {
+        "@type": "City",
+        "name": "Київ",
+        "address": {
+          "@type": "PostalAddress",
+          "addressCountry": "UA"
+        }
+      },
+      "founder": {
+        "@type": "Person",
+        "name": "Валентин Федишен"
+      },
+      "genre": [
+        "Альтернативний рок",
+        "Електронний рок"
+      ],
+      "inLanguage": "uk",
+      "image": "https://franco.com.ua/images/hrim-i-krov.png",
+      "sameAs": [
+        "https://open.spotify.com/artist/4dVvyUBS8H70Meuw9n4lhw",
+        "https://music.apple.com/ua/artist/franco/1098769283",
+        "https://francoband.bandcamp.com/",
+        "https://www.youtube.com/channel/UCk6v9L8YVHV8B0qeUE-ND-g",
+        "https://www.instagram.com/francoband/",
+        "https://www.facebook.com/francoband/",
+        "https://www.tiktok.com/@francoband"
+      ]
+    }
+  ]
+}
+</script>
+<meta property="og:title" content="FRANCO — Офіційний сайт">
+<meta property="og:description" content="FRANCO — український гурт, заснований у 2011 році. Досі в процесі.">
+<meta property="og:image" content="https://franco.com.ua/images/hrim-i-krov.png">
+<meta property="og:image:alt" content="FRANCO — Грім і кров">
+<meta property="og:url" content="https://franco.com.ua/">
+<meta property="og:site_name" content="FRANCO">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:locale:alternate" content="en_GB">
+<link rel="canonical" href="https://franco.com.ua/">
+<link rel="alternate" hreflang="uk" href="https://franco.com.ua/">
+<link rel="alternate" hreflang="en" href="https://franco.com.ua/en/">
+<link rel="alternate" hreflang="x-default" href="https://franco.com.ua/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FRANCO — Офіційний сайт">
+<meta name="twitter:description" content="FRANCO — український гурт, заснований у 2011 році. Досі в процесі.">
+<meta name="twitter:image" content="https://franco.com.ua/images/hrim-i-krov.png">
+<meta name="twitter:image:alt" content="FRANCO — Грім і кров">
+<link rel="icon" type="image/png" href="/images/favicon-dot.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
-  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
-  body { display: flex; align-items: center; justify-content: center; }
-  #stage { position: relative; width: min(100vw, calc(100vh * 9 / 16)); aspect-ratio: 9 / 16; background: #1a1a1a; }
-  #stage canvas { width: 100%; height: 100%; display: block; }
-  #vig { position: absolute; inset: 0; pointer-events: none;
-         background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 52%, rgba(0,0,0,.34) 100%); }
-  #grain { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay; opacity: .18; }
-  body.hide-ui { cursor: none; }
-  #panel {
-    position: fixed; top: 12px; left: 12px; width: 256px;
-    background: rgba(15,15,15,.86); color: #e6e6e6; border: 1px solid #444;
-    font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace;
-    padding: 12px; z-index: 10;
+:root {
+  --bg: #050505;
+  --ink: #d9d9d9;
+  --dim: #777;
+  --accent: #e63946;
+  --cyan: #00e5ff;
+  --display: 'VT323', 'Courier New', monospace;
+  --body: 'IBM Plex Mono', 'Courier New', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; background: var(--bg); }
+html, body { height: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 15px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+html.menu-open,
+body.menu-open { overflow: hidden; }
+
+/* While the menu is open, hide the page itself so nothing shows through
+   the translucent Safari toolbar */
+html.menu-open main,
+html.menu-open footer {
+  visibility: hidden;
+}
+html.menu-open,
+html.menu-open body {
+  background: #050505;
+}
+
+::selection { background: var(--accent); color: #000; }
+
+a:focus-visible,
+button:focus-visible {
+  outline: 1px dashed var(--accent);
+  outline-offset: 3px;
+}
+
+/* ---------- CRT: scanlines ---------- */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 100;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, .035) 0,
+    rgba(255, 255, 255, .035) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* ---------- Fade-in (progressive enhancement) ---------- */
+.fade-in { opacity: 1; }
+.js .fade-in { opacity: 0; }
+.js .fade-in.is-visible { animation: flickerIn .6s steps(1) forwards; }
+@keyframes flickerIn {
+  0%   { opacity: 0; }
+  15%  { opacity: 1; }
+  30%  { opacity: .15; }
+  45%  { opacity: 1; }
+  60%  { opacity: .4; }
+  100% { opacity: 1; }
+}
+
+/* ---------- Text glitch (RGB split) ---------- */
+.glitch { position: relative; }
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 100% 0);
+  pointer-events: none;
+}
+.glitch::before {
+  color: var(--cyan);
+  transform: translateX(-4px);
+  animation: glitchA 5s steps(1) infinite;
+}
+.glitch::after {
+  color: var(--accent);
+  transform: translateX(4px);
+  animation: glitchB 5s steps(1) infinite;
+}
+@keyframes glitchA {
+  0%, 88%, 100% { clip-path: inset(0 0 100% 0); }
+  89% { clip-path: inset(10% 0 62% 0); }
+  91% { clip-path: inset(55% 0 20% 0); }
+  93% { clip-path: inset(80% 0 4% 0); }
+  95% { clip-path: inset(30% 0 45% 0); }
+}
+@keyframes glitchB {
+  0%, 89%, 100% { clip-path: inset(0 0 100% 0); }
+  90% { clip-path: inset(60% 0 15% 0); }
+  92% { clip-path: inset(5% 0 75% 0); }
+  94% { clip-path: inset(40% 0 35% 0); }
+  96% { clip-path: inset(85% 0 2% 0); }
+}
+
+/* ---------- Image glitch ---------- */
+@keyframes imgGlitch {
+  0%, 90%, 100% { transform: none; clip-path: none; filter: none; }
+  91% { transform: translate(-6px, 0); clip-path: inset(15% 0 55% 0); filter: drop-shadow(5px 0 var(--accent)) drop-shadow(-5px 0 var(--cyan)); }
+  93% { transform: translate(7px, 0); clip-path: inset(60% 0 10% 0); filter: drop-shadow(-5px 0 var(--accent)) drop-shadow(5px 0 var(--cyan)); }
+  95% { transform: translate(-3px, 0); clip-path: inset(35% 0 40% 0); filter: hue-rotate(90deg); }
+  97% { transform: none; clip-path: none; filter: none; }
+}
+@keyframes imgGlitchHover {
+  0%   { transform: none; filter: none; clip-path: none; }
+  20%  { transform: translate(-6px, 2px); filter: drop-shadow(5px 0 var(--accent)) drop-shadow(-5px 0 var(--cyan)); }
+  40%  { transform: translate(6px, -2px); clip-path: inset(30% 0 30% 0); }
+  60%  { transform: translate(-3px, 0); clip-path: none; filter: hue-rotate(90deg); }
+  80%  { transform: translate(3px, 1px); filter: hue-rotate(-90deg); }
+  100% { transform: none; filter: none; clip-path: none; }
+}
+
+/* ---------- Header ---------- */
+header {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 20px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px 30px;
+  position: relative;
+}
+header a { display: inline-block; }
+header .logo { display: block; flex-shrink: 0; }
+header img {
+  display: block;
+  width: clamp(220px, 26vw, 280px);
+  max-width: 100%;
+  height: auto;
+  animation: imgGlitch 7s steps(1) infinite;
+}
+nav {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px clamp(16px, 2.4vw, 28px);
+  flex-wrap: nowrap;
+}
+nav a {
+  color: var(--ink);
+  text-decoration: none;
+  font-family: var(--display);
+  font-size: 22px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  padding: 0 4px;
+  white-space: nowrap;
+}
+nav a::before { content: '[ '; color: var(--dim); }
+nav a::after  { content: ' ]'; color: var(--dim); }
+nav a:hover {
+  color: var(--ink);
+  text-shadow: -2px 0 var(--cyan), 2px 0 var(--accent);
+}
+nav a:hover::before,
+nav a:hover::after { color: var(--accent); }
+
+/* Language switcher: small link in the top right corner of the header on desktop */
+nav a.lang-switch {
+  position: absolute;
+  top: 8px;
+  right: 20px;
+  font-size: 18px;
+  color: var(--dim);
+}
+nav a.lang-switch:hover { color: var(--ink); }
+
+/* Hamburger button (hidden on desktop) */
+.nav-toggle {
+  display: none;
+  position: relative;
+  z-index: 95;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid #555;
+  border-radius: 0;
+  color: var(--ink);
+  cursor: pointer;
+}
+.nav-toggle span {
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  height: 2px;
+  background: currentColor;
+  transition: transform .2s steps(3), opacity .2s steps(3);
+}
+.nav-toggle span:nth-child(1) { top: 14px; }
+.nav-toggle span:nth-child(2) { top: 21px; }
+.nav-toggle span:nth-child(3) { top: 28px; }
+.nav-toggle:hover {
+  background: var(--ink);
+  color: #000;
+  border-color: var(--ink);
+  box-shadow: -3px 0 0 var(--cyan), 3px 0 0 var(--accent);
+}
+.nav-toggle[aria-expanded="true"] { border-color: var(--accent); }
+.nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+main {
+  flex: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 50px 20px 60px;
+  text-align: center;
+  width: 100%;
+}
+
+/* ---------- Hero (a link to the note; same width as the video window below) ---------- */
+.hero {
+  display: block;
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  border: 1px solid #3a3a3a;
+  overflow: hidden;
+}
+.hero img {
+  width: 100%;
+  height: auto;
+  display: block;
+  animation: imgGlitch 9s steps(1) infinite 2s;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  height: 14%;
+  top: -20%;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, .09), transparent);
+  animation: scan 6s linear infinite;
+}
+@keyframes scan {
+  to { top: 110%; }
+}
+
+/* ---------- Album ---------- */
+.album {
+  text-align: center;
+  margin-top: 100px;
+}
+.album-eyebrow {
+  font-family: var(--display);
+  font-size: 24px;
+  letter-spacing: 4px;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+/* Same size as the "Грім і кров (Хто тут я)" section heading */
+.album-title {
+  font-family: var(--display);
+  font-weight: 400;
+  color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  line-height: 1;
+  font-size: clamp(30px, 5vw, 56px);
+}
+.album-title .accent { color: var(--accent); }
+.album-date {
+  font-family: var(--body);
+  font-size: 15px;
+  color: var(--dim);
+  margin-top: 22px;
+  letter-spacing: 3px;
+}
+
+.album-cover {
+  display: block;
+  max-width: 400px;
+  width: 100%;
+  margin: 60px auto 0;
+  border: 1px solid #3a3a3a;
+  box-shadow: -4px 0 0 var(--cyan), 4px 0 0 var(--accent);
+  overflow: hidden;
+}
+.album-cover img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.album-cover:hover img {
+  animation: imgGlitchHover .4s steps(1) 1;
+}
+
+.album-streams {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 46px;
+}
+.album-streams a {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  color: var(--ink);
+  font-size: 24px;
+  text-decoration: none;
+  border: 1px solid #555;
+}
+.album-streams a:hover {
+  background: var(--ink);
+  color: #000;
+  border-color: var(--ink);
+  box-shadow: -3px 0 0 var(--cyan), 3px 0 0 var(--accent);
+}
+
+/* ---------- Divider ---------- */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 700px;
+  margin: 100px auto 80px;
+  font-family: var(--display);
+  font-size: 24px;
+  letter-spacing: 3px;
+  line-height: 1;
+  color: var(--accent);
+}
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1px dashed #444;
+}
+
+/* ---------- Section heading ---------- */
+.section-label {
+  font-family: var(--display);
+  font-weight: 400;
+  color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  line-height: 1;
+  font-size: clamp(30px, 5vw, 56px);
+  margin-bottom: 40px;
+}
+.section-label::before { content: '> '; color: var(--accent); }
+.section-label::after {
+  content: '_';
+  color: var(--accent);
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* ---------- Video "window" ---------- */
+.window {
+  max-width: 800px;
+  margin: 0 auto;
+  border: 1px solid var(--ink);
+  box-shadow: 8px 8px 0 rgba(230, 57, 70, .55);
+  text-align: left;
+}
+.window-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--ink);
+  color: #000;
+  font-family: var(--display);
+  font-size: 22px;
+  letter-spacing: 1px;
+  padding: 2px 10px;
+}
+.video-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+.video-wrap iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* ---------- Footer ---------- */
+footer {
+  margin-top: 40px;
+  padding: 28px 20px 0;
+  position: relative;
+  border-top: 1px dashed #444;
+}
+
+/* Level 1: newsletter */
+.newsletter {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  padding-bottom: 24px;
+}
+.newsletter-label {
+  font-family: var(--display);
+  font-size: 26px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.newsletter-label::before { content: '> '; color: var(--accent); }
+.newsletter-form {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.newsletter-input {
+  background: transparent;
+  border: 1px solid #555;
+  color: var(--ink);
+  padding: 12px 16px;
+  font-family: var(--body);
+  font-size: 15px;
+  min-width: 280px;
+  border-radius: 0;
+  caret-color: var(--accent);
+}
+.newsletter-input::placeholder { color: #666; }
+.newsletter-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: -3px 0 0 var(--cyan), 3px 0 0 var(--accent);
+}
+.newsletter-btn {
+  padding: 12px 26px;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 22px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 0;
+}
+.newsletter-btn:hover {
+  background: var(--ink);
+  color: #000;
+  box-shadow: -3px 0 0 var(--cyan), 3px 0 0 var(--accent);
+}
+
+/* Level 2: socials + service links */
+.footer-top {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  padding-bottom: 20px;
+}
+.footer-socials {
+  display: flex;
+  gap: 20px;
+}
+.footer-socials a {
+  color: var(--ink);
+  font-size: 20px;
+  text-decoration: none;
+}
+.footer-socials a:hover {
+  color: var(--accent);
+  text-shadow: -2px 0 var(--cyan), 2px 0 var(--accent);
+}
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 22px;
+}
+.footer-links a {
+  font-family: var(--body);
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  color: #808080;
+}
+.footer-links a::before { content: '[ '; }
+.footer-links a::after  { content: ' ]'; }
+.footer-links a:hover {
+  color: var(--ink);
+  text-shadow: -2px 0 var(--cyan), 2px 0 var(--accent);
+}
+
+/* Level 3: copyright */
+.footer-bottom {
+  max-width: 1100px;
+  margin: 0 auto;
+  text-align: center;
+  color: #666;
+  font-size: 13px;
+  padding: 12px 0 16px;
+  border-top: 1px solid #222;
+}
+.footer-bottom::after {
+  content: '_';
+  animation: blink 1s steps(1) infinite;
+}
+
+/* ---------- Tablet / mobile: header + hamburger ---------- */
+@media (max-width: 900px) {
+  /* Without JS: logo centered, menu below (may wrap) */
+  header {
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+    padding: 30px 15px 0;
   }
-  body.hide-ui #panel { display: none; }
-  #panel h1 { font-size: 12px; margin: 0 0 8px; letter-spacing: .2em; font-weight: 600; }
-  #panel label { display: block; margin: 8px 0 2px; color: #b0b0b0; }
-  #panel input[type=range] { width: 100%; }
-  #panel .row { display: flex; gap: 6px; margin-top: 10px; }
-  #panel button { flex: 1; background: #1d1d1d; color: #e6e6e6; border: 1px solid #555; padding: 5px; cursor: pointer; font: inherit; }
-  #panel button:hover { background: #2c2c2c; }
-  #panel small { display: block; margin-top: 10px; color: #888; }
-  #err { position: fixed; bottom: 12px; left: 12px; right: 12px; color: #f66; font: 12px ui-monospace, monospace; z-index: 20; }
+  header img { width: 240px; }
+  nav {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+  }
+  nav a { font-size: 20px; }
+
+  /* Language switcher joins the normal menu flow */
+  nav a.lang-switch {
+    position: static;
+    font-size: 20px;
+  }
+
+  /* With JS: logo left, hamburger right */
+  .js header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 15px 0;
+  }
+  .js header img { width: 200px; }
+  .js .nav-toggle { display: block; }
+
+  /* Fullscreen menu: solid background covering the whole screen */
+  .js nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 90;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    padding: 80px 20px;
+    background: #050505;
+    box-shadow: 0 0 0 100vmax #050505;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .2s steps(3), visibility 0s linear .2s;
+  }
+  .js nav.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity .2s steps(3);
+  }
+  .js nav a { font-size: 30px; }
+
+  /* In the fullscreen menu the language switcher sits under the last item, behind a dashed line */
+  .js nav a.lang-switch {
+    padding-top: 24px;
+    border-top: 1px dashed #444;
+    font-size: 26px;
+  }
+
+  /* Close button stays pinned top right while the menu is open */
+  .js .nav-toggle[aria-expanded="true"] {
+    position: fixed;
+    top: 20px;
+    right: 15px;
+  }
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 600px) {
+  main { padding: 40px 15px; }
+  .album { margin-top: 70px; }
+  .album-cover { margin-top: 45px; max-width: 300px; }
+  .divider { margin: 70px auto 60px; font-size: 20px; }
+  .window { box-shadow: 5px 5px 0 rgba(230, 57, 70, .55); }
+
+  /* Footer: everything centered */
+  footer { padding: 24px 15px 0; margin-top: 30px; text-align: center; }
+  .newsletter {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 12px;
+  }
+  .newsletter-label { text-align: center; }
+  .newsletter-form { flex-direction: column; align-items: center; width: 100%; }
+  .newsletter-input { width: 100%; max-width: 320px; min-width: 0; }
+  .footer-top {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 16px;
+  }
+  .footer-socials { flex-wrap: wrap; justify-content: center; }
+  .footer-links { justify-content: center; gap: 8px 16px; }
+  .footer-bottom { text-align: center; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .js .fade-in { opacity: 1; }
+}
 </style>
 </head>
 <body>
-<div id="stage">
-  <canvas id="c" width="1080" height="1920"></canvas>
-  <div id="vig"></div>
-  <div id="grain"></div>
-</div>
-<div id="panel"></div>
-<div id="err"></div>
 
+<header>
+  <a href="/" class="logo"><img src="/images/francologo.png" alt="FRANCO"></a>
+  <button type="button" class="nav-toggle" aria-label="Відкрити меню" aria-expanded="false" aria-controls="site-nav">
+    <span></span><span></span><span></span>
+  </button>
+  <nav id="site-nav" aria-label="Головне меню">
+    <a href="/music/">Музика</a>
+    <a href="/videos/">Відео</a>
+    <a href="/notes/">Нотатки</a>
+    <a href="/about/">Про гурт</a>
+    <a class="lang-switch" href="/en/" hreflang="en" lang="en" aria-label="English version">EN</a>
+  </nav>
+</header>
+<main>
+  <a class="hero fade-in" href="https://franco.com.ua/notes/15-years/">
+    <img src="/images/franco%2015%20ye.jpeg" alt="FRANCO: 15 років гурту">
+  </a>
+
+  <div class="album">
+    <div class="album-eyebrow fade-in">// Останній альбом</div>
+    <h1 class="album-title glitch fade-in" data-text="Порізано Бритвою Оккама">Порізано <span class="accent">Бритвою</span> Оккама</h1>
+    <div class="album-date fade-in">[10.10.2025]</div>
+    <a href="https://ffm.to/pbo" class="album-cover fade-in">
+      <img src="/images/porizano-brytvoiu-okkama.jpeg" alt="Порізано Бритвою Оккама">
+    </a>
+    <div class="album-streams fade-in">
+      <a href="https://open.spotify.com/album/0uxgXh1SQ351dRvFoo9XWJ" target="_blank" rel="noopener noreferrer" aria-label="Spotify"><i class="fa-brands fa-spotify"></i></a>
+      <a href="https://music.apple.com/ua/album/порізано-бритвою-оккама/1844120403?l=uk" target="_blank" rel="noopener noreferrer" aria-label="Apple Music"><i class="fa-brands fa-itunes-note"></i></a>
+      <a href="https://music.youtube.com/playlist?list=OLAK5uy_mQIjQvFCwsvtjEm2Ka5YSvOIaupCV8UnQ" target="_blank" rel="noopener noreferrer" aria-label="YouTube Music"><i class="fa-brands fa-youtube"></i></a>
+    </div>
+  </div>
+
+  <div class="divider" aria-hidden="true">///</div>
+
+  <h2 class="section-label fade-in">Грім і кров (Хто тут я)</h2>
+  <div class="window fade-in">
+    <div class="window-bar" aria-hidden="true">
+      <span>kv_Ni-ogzZA.mp4</span>
+      <span>[_][X]</span>
+    </div>
+    <div class="video-wrap">
+      <iframe src="https://www.youtube-nocookie.com/embed/kv_Ni-ogzZA" title="FRANCO — Грім і кров (Хто тут я): відео на YouTube" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
+  </div>
+</main>
+<footer>
+  <div class="newsletter">
+    <div class="newsletter-label">Іноді ми пишемо листи</div>
+    <form action="https://franco.us4.list-manage.com/subscribe/post?u=f4599b9a7dff59f0ab065b38d&amp;id=b569df38bc&amp;f_id=00444ee3f0" method="post" target="_blank" class="newsletter-form">
+      <input type="email" name="EMAIL" placeholder="Твій email" aria-label="Твоя електронна адреса" autocomplete="email" required class="newsletter-input">
+      <div style="position: absolute; left: -5000px;" aria-hidden="true">
+        <input type="text" name="b_f4599b9a7dff59f0ab065b38d_b569df38bc" tabindex="-1" value="">
+      </div>
+      <button type="submit" class="newsletter-btn">Підписатись</button>
+    </form>
+  </div>
+  <div class="footer-top">
+    <div class="footer-socials">
+      <a href="https://open.spotify.com/artist/4dVvyUBS8H70Meuw9n4lhw" target="_blank" rel="noopener noreferrer" aria-label="Spotify"><i class="fa-brands fa-spotify"></i></a>
+      <a href="https://music.apple.com/ua/artist/franco/1098769283?l=uk" target="_blank" rel="noopener noreferrer" aria-label="Apple Music"><i class="fa-brands fa-itunes-note"></i></a>
+      <a href="https://francoband.bandcamp.com" target="_blank" rel="noopener noreferrer" aria-label="Bandcamp"><i class="fa-brands fa-bandcamp"></i></a>
+      <a href="https://www.youtube.com/channel/UCk6v9L8YVHV8B0qeUE-ND-g" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+      <a href="https://www.instagram.com/francoband/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+    </div>
+    <div class="footer-links">
+      <a href="/privacy-policy/">Політика конфіденційності</a>
+      <a href="/reach-us/">Контакти</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    &copy; 2011–2027 FRANCO
+  </div>
+</footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "830a47a27072481b9885e0675f015796"}'></script><!-- End Cloudflare Web Analytics -->
 <script>
-/* ============================================================
-   FRANCO 09 — ERASER
-   Людина малює на підлозі лінію. Потім стирає її.
-   Потім стирає стіну, кімнату, себе. Наприкінці залишається
-   тільки гумка. Вона теж починає зменшуватися.
+  /* Fade-in on scroll */
+  const fadeItems = document.querySelectorAll('.fade-in');
 
-   КЕРУВАННЯ
-   H — сховати/показати панель і курсор (для запису)
-   R — почати спочатку (новий seed)
-   Пробіл — пауза
-   F — повний екран
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
 
-   Підтримує ?t=секунди в адресі сторінки.
-   ============================================================ */
-
-const W = 1080, H = 1920;
-const canvas = document.getElementById('c');
-const ctx = canvas.getContext('2d');
-
-const ROOM = {
-  floorY: 1240,
-  wallLeft: 170,
-  wallRight: 910,
-  wallTop: 340,
-  lineX1: 250,
-  lineX2: 520,
-  lineY: 1320
-};
-
-// ---------- Параметри ----------
-const P = {
-  drawDur: 8,        // скільки секунд людина малює лінію на підлозі
-  eraseLineDur: 6,   // скільки секунд стирає лінію
-  eraseRoomDur: 16,  // скільки секунд стирає стіну і кімнату
-  eraseSelfDur: 10,  // скільки секунд стирає себе
-  shrinkDur: 9,      // скільки секунд зменшується сама гумка
-  speed: 1.0,        // швидкість часу
-  brightness: 1.0,   // світлість сцени
-  grain: 0.18,       // зерно
-  seed: 9
-};
-
-const controls = [
-  ['drawDur',      'малює лінію, с',    3, 20, 1],
-  ['eraseLineDur', 'стирає лінію, с',    2, 18, 1],
-  ['eraseRoomDur', 'стирає кімнату, с',  5, 40, 1],
-  ['eraseSelfDur', 'стирає себе, с',     3, 25, 1],
-  ['shrinkDur',    'зменшення гумки, с', 3, 25, 1],
-  ['speed',        'швидкість часу',     0.2, 3, 0.05],
-  ['brightness',   'світлість',          0.65, 1.3, 0.02],
-  ['grain',        'зерно',              0.0, 0.5, 0.01]
-];
-
-// ---------- Допоміжне ----------
-function mulberry32(a) {
-  return function () {
-    a |= 0; a = (a + 0x6D2B79F5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-function hash2(ix, iy) {
-  let h = Math.imul(ix, 374761393) ^ Math.imul(iy, 668265263);
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  h ^= h >>> 16;
-  return (h >>> 0) / 4294967296;
-}
-function vnoise(x, y) {
-  const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
-  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
-  const a = hash2(ix, iy), b = hash2(ix + 1, iy), c = hash2(ix, iy + 1), d = hash2(ix + 1, iy + 1);
-  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
-}
-function fbm(x, y) {
-  return 0.56 * vnoise(x, y) + 0.28 * vnoise(x * 2.04 + 1.1, y * 2.04 - 2.2) + 0.16 * vnoise(x * 4.1 - 3.3, y * 4.1 + 4.1);
-}
-const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
-const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-const lerp = (a, b, t) => a + (b - a) * t;
-
-// ---------- Шар кімнати (стіна та підлога) ----------
-let roomCanvas = null;
-let crumbs = [];
-
-function buildRoomCanvas(seed) {
-  const r = mulberry32(seed * 83 + 19);
-  const c = document.createElement('canvas');
-  c.width = W;
-  c.height = H;
-  const g = c.getContext('2d');
-  const img = g.createImageData(W, H);
-  const d = img.data;
-
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      let v;
-      if (y < ROOM.floorY) {
-        const n = (fbm(x * 0.007, y * 0.007) - 0.5) * 0.05 + (hash2(x, y) - 0.5) * 0.02;
-        v = 0.78 + n;
-      } else {
-        const fy = (y - ROOM.floorY) / (H - ROOM.floorY);
-        const persp = (x - W * 0.5) / (1 + fy * 0.7);
-        const board = Math.abs(Math.sin(persp * 0.032)) < 0.018 ? -0.04 : 0;
-        const n = (fbm(x * 0.01, y * 0.02) - 0.5) * 0.07 + (hash2(x, y) - 0.5) * 0.025;
-        v = 0.64 - 0.12 * fy + n + board;
-      }
-      const k = Math.max(0, Math.min(1, v)) * 255;
-      const idx = (y * W + x) * 4;
-      d[idx] = d[idx + 1] = d[idx + 2] = k;
-      d[idx + 3] = 255;
-    }
-  }
-  g.putImageData(img, 0, 0);
-
-  // Чіткі межі стіни, кутів і підлоги
-  g.save();
-  g.strokeStyle = 'rgba(30,30,30,0.25)';
-  g.lineWidth = 2.5;
-  g.beginPath();
-  g.moveTo(0, ROOM.floorY);
-  g.lineTo(W, ROOM.floorY);
-  g.stroke();
-
-  g.strokeStyle = 'rgba(30,30,30,0.14)';
-  g.lineWidth = 1.5;
-  g.beginPath();
-  g.moveTo(ROOM.wallLeft, ROOM.wallTop);
-  g.lineTo(ROOM.wallLeft, ROOM.floorY);
-  g.lineTo(ROOM.wallRight, ROOM.floorY);
-  g.lineTo(ROOM.wallRight, ROOM.wallTop);
-  g.lineTo(ROOM.wallLeft, ROOM.wallTop);
-  g.stroke();
-  g.restore();
-
-  crumbs = [];
-  for (let i = 0; i < 65; i++) {
-    crumbs.push({
-      x: ROOM.lineX1 + r() * (ROOM.lineX2 - ROOM.lineX1),
-      y: ROOM.lineY + (r() - 0.5) * 28,
-      vx: (r() - 0.5) * 18,
-      vy: -6 - r() * 14,
-      r: 1.5 + r() * 2.2,
-      life: 0,
-      maxLife: 1.5 + r() * 2.5
-    });
-  }
-
-  return c;
-}
-
-// ---------- Крихти від гумки ----------
-function spawnCrumbs(x, y, count = 4) {
-  for (let i = 0; i < count; i++) {
-    crumbs.push({
-      x: x + (Math.random() - 0.5) * 18,
-      y: y + (Math.random() - 0.5) * 12,
-      vx: (Math.random() - 0.5) * 32,
-      vy: -8 - Math.random() * 24,
-      r: 1.2 + Math.random() * 2.4,
-      life: 0,
-      maxLife: 1.0 + Math.random() * 1.8
-    });
-  }
-}
-
-function updateAndDrawCrumbs(dt) {
-  ctx.save();
-  for (let i = crumbs.length - 1; i >= 0; i--) {
-    const c = crumbs[i];
-    c.life += dt;
-    if (c.life >= c.maxLife) {
-      crumbs.splice(i, 1);
-      continue;
-    }
-    c.x += c.vx * dt;
-    c.y += c.vy * dt;
-    c.vy += 28 * dt; // легке осідання
-    const a = (1 - c.life / c.maxLife) * 0.55;
-    ctx.fillStyle = `rgba(248,248,246,${a.toFixed(3)})`;
-    ctx.beginPath();
-    ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.restore();
-}
-
-// ---------- Малювання гумки ----------
-function drawEraser(g, x, y, scale, angle = -0.25) {
-  if (scale <= 0.02) return;
-  g.save();
-  g.translate(x, y);
-  g.scale(scale, scale);
-  g.rotate(angle);
-
-  const w = 44, h = 18;
-  // Тінь під гумкою
-  g.fillStyle = 'rgba(0,0,0,0.22)';
-  g.fillRect(-w * 0.5 + 2, -h * 0.5 + 5, w, h);
-
-  // Сам брусок гумки (світло-сірий з темнішим торцем)
-  g.fillStyle = '#cfcfcb';
-  g.strokeStyle = '#262626';
-  g.lineWidth = 1.8;
-  g.beginPath();
-  g.roundRect(-w * 0.5, -h * 0.5, w, h, 3);
-  g.fill();
-  g.stroke();
-
-  // «Паперовий» пояс / фаска на гумці
-  g.fillStyle = '#9e9e9a';
-  g.fillRect(-w * 0.12, -h * 0.5 + 1, w * 0.34, h - 2);
-
-  g.restore();
-}
-
-// ---------- Малювання людини ----------
-function drawPerson(g, px, py, bend, selfAlpha, eraserInHand, eraserScale) {
-  if (selfAlpha <= 0.01) return;
-  g.save();
-  g.globalAlpha = clamp01(selfAlpha);
-  g.strokeStyle = '#1b1b1b';
-  g.fillStyle = '#1b1b1b';
-  g.lineCap = 'round';
-  g.lineJoin = 'round';
-
-  const hipY = py - 88;
-  const shX = px + bend * 46;
-  const shY = hipY - 76 + Math.abs(bend) * 18;
-  const headX = shX + bend * 18;
-  const headY = shY - 22;
-
-  // Ноги
-  g.lineWidth = 12;
-  g.beginPath();
-  g.moveTo(px - 4, hipY);
-  g.lineTo(px - 22, py);
-  g.moveTo(px + 4, hipY);
-  g.lineTo(px + 20, py);
-  g.stroke();
-
-  // Тулуб
-  g.lineWidth = 20;
-  g.beginPath();
-  g.moveTo(px, hipY);
-  g.lineTo(shX, shY);
-  g.stroke();
-
-  // Рука до точки дії
-  const handX = eraserInHand[0];
-  const handY = eraserInHand[1];
-  g.lineWidth = 9;
-  g.beginPath();
-  g.moveTo(shX, shY + 4);
-  g.lineTo(handX, handY);
-  g.stroke();
-
-  // Голова
-  g.beginPath();
-  g.arc(headX, headY, 13, 0, Math.PI * 2);
-  g.fill();
-
-  // Гумка в руці, поки людина ще не зникла
-  if (eraserScale > 0.02) {
-    drawEraser(g, handX, handY, eraserScale, -0.3 + bend * 0.2);
-  }
-
-  g.restore();
-}
-
-// ---------- Панель керування ----------
-const panel = document.getElementById('panel');
-panel.innerHTML = '<h1>FRANCO / 09 ERASER</h1>';
-const grainEl = document.getElementById('grain');
-
-controls.forEach(([key, label, min, max, stp]) => {
-  const l = document.createElement('label');
-  const val = document.createElement('span');
-  val.textContent = P[key];
-  l.textContent = label + ': ';
-  l.appendChild(val);
-
-  const r = document.createElement('input');
-  r.type = 'range';
-  r.min = min;
-  r.max = max;
-  r.step = stp;
-  r.value = P[key];
-  r.oninput = () => {
-    P[key] = parseFloat(r.value);
-    val.textContent = r.value;
-    if (key === 'grain') grainEl.style.opacity = P.grain;
-  };
-  panel.appendChild(l);
-  panel.appendChild(r);
-});
-
-panel.insertAdjacentHTML('beforeend',
-  '<div class="row"><button id="bNew">R · спочатку</button><button id="bPause">Пауза</button></div>' +
-  '<small>H — сховати панель і курсор<br>F — повний екран<br>Пробіл — пауза</small>');
-
-// ---------- Текстура зерна ----------
-(function () {
-  const c = document.createElement('canvas');
-  c.width = c.height = 256;
-  const g = c.getContext('2d');
-  const img = g.createImageData(256, 256);
-  for (let i = 0; i < img.data.length; i += 4) {
-    const v = Math.random() * 255;
-    img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
-    img.data[i + 3] = 255;
-  }
-  g.putImageData(img, 0, 0);
-  grainEl.style.backgroundImage = 'url(' + c.toDataURL() + ')';
-  grainEl.style.backgroundSize = '256px 256px';
-  grainEl.style.opacity = P.grain;
-})();
-
-// ---------- Головний цикл ----------
-let roomCanvasCache = null;
-let T = parseFloat(new URLSearchParams(location.search).get('t')) || 0;
-let paused = false;
-let last = performance.now();
-
-function restart() {
-  T = 0;
-  P.seed = Math.floor(Math.random() * 1e6);
-  roomCanvasCache = buildRoomCanvas(P.seed);
-}
-
-document.getElementById('bNew').onclick = restart;
-document.getElementById('bPause').onclick = () => { paused = !paused; };
-
-addEventListener('keydown', e => {
-  if (e.key === 'h' || e.key === 'H') document.body.classList.toggle('hide-ui');
-  else if (e.key === 'r' || e.key === 'R') restart();
-  else if (e.key === ' ') { paused = !paused; e.preventDefault(); }
-  else if (e.key === 'f' || e.key === 'F') {
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
-    else document.exitFullscreen();
-  }
-});
-
-function frame(now) {
-  const dtReal = Math.min((now - last) / 1000, 0.1);
-  last = now;
-  const dt = paused ? 0 : dtReal * P.speed;
-  T += dt;
-
-  const t1 = P.drawDur;
-  const t2 = t1 + P.eraseLineDur;
-  const t3 = t2 + P.eraseRoomDur;
-  const t4 = t3 + P.eraseSelfDur;
-  const t5 = t4 + P.shrinkDur;
-  const totalEnd = t5 + 3;
-
-  if (T > totalEnd + 2.5) {
-    T = 0;
-  }
-
-  const pDraw = smooth(0, t1, T);
-  const pEraseLine = smooth(t1, t2, T);
-  const pEraseRoom = smooth(t2, t3, T);
-  const pEraseSelf = smooth(t3, t4, T);
-  const pShrink = smooth(t4, t5, T);
-
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.globalAlpha = 1;
-  ctx.filter = `brightness(${P.brightness})`;
-
-  // Світлий порожній простір за межами кімнати
-  ctx.fillStyle = '#c8c8c4';
-  ctx.fillRect(0, 0, W, H);
-
-  // Кімнату стираємо зверху/з країв до центру
-  const roomAlpha = clamp01(1 - pEraseRoom);
-  if (roomAlpha > 0.005) {
-    ctx.save();
-    ctx.globalAlpha = roomAlpha;
-    ctx.drawImage(roomCanvasCache, 0, 0);
-
-    // Світлі «стерті» плями під час стирання кімнати
-    if (pEraseRoom > 0.02) {
-      const wipeY = lerp(ROOM.wallTop, ROOM.floorY + 240, pEraseRoom);
-      const grad = ctx.createLinearGradient(0, ROOM.wallTop, 0, wipeY + 90);
-      grad.addColorStop(0, 'rgba(200,200,196,0.95)');
-      grad.addColorStop(1, 'rgba(200,200,196,0)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(ROOM.wallLeft - 40, ROOM.wallTop - 40, ROOM.wallRight - ROOM.wallLeft + 80, wipeY - ROOM.wallTop + 130);
-    }
-    ctx.restore();
-  }
-
-  // Лінія на підлозі: з'являється зліва направо, потім стирається зліва направо
-  const drawnEndX = lerp(ROOM.lineX1, ROOM.lineX2, pDraw);
-  const erasedEndX = lerp(ROOM.lineX1, drawnEndX, pEraseLine);
-  if (drawnEndX > erasedEndX + 1 && roomAlpha > 0.02) {
-    ctx.save();
-    ctx.globalAlpha = roomAlpha * 0.85;
-    ctx.strokeStyle = '#1c1c1c';
-    ctx.lineWidth = 3.2;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(erasedEndX, ROOM.lineY);
-    ctx.lineTo(drawnEndX, ROOM.lineY);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  // Позиція людини та точки роботи
-  const personX = 630;
-  const personY = ROOM.floorY + 125;
-  let bend = 0.25;
-  let handPos = [drawnEndX, ROOM.lineY];
-
-  if (T < t1) {
-    bend = 0.42 + Math.sin(T * 5) * 0.05;
-    handPos = [drawnEndX, ROOM.lineY];
-  } else if (T < t2) {
-    bend = 0.45 + Math.sin(T * 8) * 0.08;
-    handPos = [erasedEndX + Math.sin(T * 12) * 10, ROOM.lineY];
-    if (!paused && Math.random() < 0.35) spawnCrumbs(handPos[0], handPos[1], 2);
-  } else if (T < t3) {
-    bend = -0.15 + Math.sin(T * 6) * 0.12;
-    const wx = lerp(ROOM.wallLeft + 60, ROOM.wallRight - 60, (Math.sin(T * 0.9) + 1) * 0.5);
-    const wy = lerp(ROOM.wallTop + 60, ROOM.floorY + 120, pEraseRoom);
-    handPos = [wx, wy];
-    if (!paused && Math.random() < 0.4) spawnCrumbs(handPos[0], handPos[1], 2);
+    fadeItems.forEach((el) => observer.observe(el));
   } else {
-    bend = 0.05;
-    handPos = [personX - 24, personY - 95];
+    fadeItems.forEach((el) => el.classList.add('is-visible'));
   }
 
-  const selfAlpha = clamp01(1 - pEraseSelf);
-  const eraserScale = pShrink > 0 ? clamp01(1 - pShrink) : 1;
+  /* Mobile menu */
+  (function () {
+    const toggle = document.querySelector('.nav-toggle');
+    const nav = document.getElementById('site-nav');
+    if (!toggle || !nav) return;
 
-  if (selfAlpha > 0.01) {
-    drawPerson(ctx, personX, personY, bend, selfAlpha, handPos, eraserScale);
-  }
+    function setMenu(open) {
+      nav.classList.toggle('is-open', open);
+      document.body.classList.toggle('menu-open', open);
+      document.documentElement.classList.toggle('menu-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Закрити меню' : 'Відкрити меню');
+    }
 
-  // Коли людина вже стерта, залишається сама гумка посередині і зменшується
-  if (selfAlpha <= 0.05 && eraserScale > 0.01) {
-    const finalX = lerp(personX - 24, W * 0.5, smooth(0.5, 1, pEraseSelf));
-    const finalY = lerp(personY - 95, H * 0.52, smooth(0.5, 1, pEraseSelf));
-    if (!paused && pShrink > 0.05 && Math.random() < 0.25) spawnCrumbs(finalX, finalY, 1);
-    drawEraser(ctx, finalX, finalY, eraserScale * 1.35, -0.22 + Math.sin(T * 2) * 0.05);
-  }
+    toggle.addEventListener('click', () => {
+      setMenu(!nav.classList.contains('is-open'));
+    });
 
-  updateAndDrawCrumbs(dt);
+    /* Clicking a menu link or the empty background closes the menu */
+    nav.addEventListener('click', (e) => {
+      if (e.target === nav || e.target.closest('a')) setMenu(false);
+    });
 
-  // Плавний вхід і вихід у світло-сірий тон
-  if (T < 1.2) {
-    ctx.fillStyle = `rgba(200,200,196,${clamp01(1 - T / 1.2).toFixed(3)})`;
-    ctx.fillRect(0, 0, W, H);
-  }
-  if (T > totalEnd) {
-    ctx.fillStyle = `rgba(200,200,196,${clamp01((T - totalEnd) / 2.5).toFixed(3)})`;
-    ctx.fillRect(0, 0, W, H);
-  }
+    /* Escape closes the menu and returns focus to the button */
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+        setMenu(false);
+        toggle.focus();
+      }
+    });
 
-  ctx.filter = 'none';
-  grainEl.style.backgroundPosition = Math.floor(Math.random() * 256) + 'px ' + Math.floor(Math.random() * 256) + 'px';
-  requestAnimationFrame(frame);
-}
-
-try {
-  roomCanvasCache = buildRoomCanvas(P.seed);
-  requestAnimationFrame(t => { last = t; frame(t); });
-} catch (e) {
-  document.getElementById('err').textContent = 'Помилка: ' + e.message;
-  console.error(e);
-}
-window.addEventListener('error', e => { document.getElementById('err').textContent = 'Помилка: ' + e.message; });
+    /* Reset the state when the screen grows to desktop width */
+    const mq = window.matchMedia('(min-width: 901px)');
+    const onChange = (e) => { if (e.matches) setMenu(false); };
+    if (mq.addEventListener) mq.addEventListener('change', onChange);
+    else if (mq.addListener) mq.addListener(onChange);
+  })();
 </script>
 </body>
 </html>
